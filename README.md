@@ -12,7 +12,11 @@ Live app: **https://kdornseif.github.io/lines/**
 2. Android: tap the ⋮ menu, then **Add to home screen** and **Install**. iPhone: tap Share, then **Add to Home Screen**.
 3. Open lines once from the home screen icon while you have signal. A toast says "lines is saved for offline use". From then on it opens with no signal at all.
 
-Your favourites and routes are stored on the phone. Shared routes (👥 in Settings) need signal to publish or browse, everything else works offline.
+Your favourites and routes are stored on the phone. Everything works offline except publishing and browsing through the shared Google Sheet.
+
+### Sharing with your squad
+
+**⚙ Settings → Friends → 👥 Shared routes & favorites** publishes your routes and, separately, your ♥ favorites list to the shared sheet. Friends tap **Browse shared** and load what they want. A friend's favorites never mix with your own ♥ or your routes: they show as a small number on each heart, as "Also a favorite of …" in a set's details, and as the **👥 Friends' ♥** filter under Settings › Quick. Untick and load again to remove them. Favorites use the same Apps Script and sheet as routes (one row per person, marked `fav` in the Line column), so the script needs no redeploy.
 
 ### Moving routes from the old standalone HTML file
 
