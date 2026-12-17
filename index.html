@@ -348,20 +348,22 @@ body.dev-cover .gridwrap{max-height:calc(100vh - 128px)}
 .hrow h1 small{display:inline-block;margin-left:6px;font-size:10px;letter-spacing:.6px;font-weight:700;-webkit-text-fill-color:var(--dim);color:var(--dim);vertical-align:2px}
 .updbar{position:fixed;left:8px;right:8px;bottom:calc(58px + env(safe-area-inset-bottom));z-index:210;display:flex;align-items:center;gap:8px;background:#2b2370;border:1px solid #6b5fd6;border-radius:12px;padding:8px 10px;box-shadow:0 8px 30px #000a;font-size:13px}
 .updbar[hidden],#instbtn[hidden]{display:none}
+@media (max-width:400px){.hrow h1 small{display:none}}
+@media (max-width:360px){.hrow .bl{display:none}}
 .updbar span{flex:1}
 .appbox{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:0 0 8px;background:#120d34}
 .appbox .row{margin-top:6px}
 </style>
 </head>
 <body>
-<!-- Saved planner state. "Save copy" rewrites this block so favorites/routes travel with the file. -->
+<!-- Saved planner state. "Download" rewrites this block so favorites/routes travel with the file. -->
 <script id="saved-state" type="application/json">{}</script>
 
 <header class="top" id="hdr">
   <div class="hrow">
     <h1 title="lines · Get your squads lined up">lines<small>EDC TH 2026</small></h1>
     <button class="btn setbtn" id="setbtn" aria-expanded="false">⚙︎ Settings <span class="badge" id="fcount" hidden></span><span class="caret">▾</span></button>
-    <button class="btn small" id="instbtn" data-act="install" title="Install lines on this device" hidden>📲 Install</button><button class="btn small" data-act="savecopy" title="Save a copy with your favorites and routes">💾 Save</button>
+    <button class="btn small" id="instbtn" data-act="install" title="Install lines on this device" hidden>📲<span class="bl"> Install</span></button><button class="btn small" data-act="savecopy" title="Download an offline copy of lines as a file, with your favorites and routes inside (your changes already save automatically)">⬇️<span class="bl"> Download</span></button>
   </div>
   <div class="hrow nav">
     <div class="seg" id="days"></div>
@@ -379,7 +381,7 @@ body.dev-cover .gridwrap{max-height:calc(100vh - 128px)}
       </select></div>
       <div class="fgroup"><h4>Single tap on a set</h4><div class="seg" id="tapact"></div></div>
       <div class="fgroup"><h4>Route lines in each set</h4><div class="seg" id="rlpos"></div></div>
-      <div class="fgroup"><h4>Friends</h4><button class="btn small" data-act="sync">👥 Shared routes &amp; favorites</button> <button class="btn small" data-act="importfile" title="Bring in routes and favorites from a file saved with 💾 Save">📂 Import saved file</button></div>
+      <div class="fgroup"><h4>Friends</h4><button class="btn small" data-act="sync">👥 Shared routes &amp; favorites</button> <button class="btn small" data-act="importfile" title="Bring in routes and favorites from a file made with ⬇️ Download or the old 💾 Save">📂 Import saved file</button></div>
       <div class="fgroup"><h4>Default route (path icon &amp; tap)</h4><div class="chips" id="defr"></div></div>
       <div class="fgroup"><h4>Show route lines</h4><div class="chips" id="showr"></div></div>
       <div class="fgroup"><h4>Timetable layout</h4><div class="seg" id="layout"></div></div>
@@ -740,7 +742,7 @@ function newRoute(name){ const used=S.routes.map(r=>r.color); const color=ROUTE_
   const r={id:'r'+Date.now().toString(36)+Math.floor(Math.random()*999),name:name||('Route '+(S.routes.length+1)),color,sets:[]}; S.routes.push(r); if(!S.cmp.includes(r.id)) S.cmp.push(r.id); return r; }
 const routeDots = id => routesWith(id).map(r=>`<i class="rdot" style="background:${r.color}" title="${esc(r.name)}"></i>`).join('');
 function save(){ S.saved=Date.now(); try{localStorage.setItem(LS,JSON.stringify(S));}catch(e){} }
-// keep a pristine copy of the page source for "Save copy"
+// keep a pristine copy of the page source for "Download"
 const PRISTINE='<!DOCTYPE html>\n'+document.documentElement.outerHTML;
 loadState();
 
@@ -1034,7 +1036,7 @@ function renderRouteDetail(){
     });
     out+=`<div class="plansum"><span class="pill">🚶 ~${walkTot} min walking</span><span class="pill" style="${clashes?'color:var(--warn);border-color:var(--warn)':''}">⚠ ${clashes} clash${clashes===1?'':'es'}</span>${lost?`<span class="pill">⏱ ~${lost} min of sets lost to walking</span>`:''}</div><div class="plan">${body}</div>`;
   }
-  out+=`<div class="row" style="margin-top:14px"><button class="btn small" data-act="walkset">🚶 Walking time settings</button><button class="btn small prim" data-act="savecopy">💾 Save copy with all routes</button><button class="btn small" data-act="share">📋 Copy route as text</button></div>
+  out+=`<div class="row" style="margin-top:14px"><button class="btn small" data-act="walkset">🚶 Walking time settings</button><button class="btn small prim" data-act="savecopy">⬇️ Download a copy with all routes</button><button class="btn small" data-act="share">📋 Copy route as text</button></div>
   <p class="note">Walking times are rough estimates (crowd factor ×${S.crowd}). No official stage-to-stage distances are published, so tune them in settings once you've walked the site.</p>`;
   return out;
 }
@@ -1207,7 +1209,7 @@ function showSync(){
     h+='</div>';
     if(othersAll.length) h+=`<div class="row"><button class="btn small prim" data-act="syget" data-keep="1">Load selected</button><button class="btn small" data-act="syall" data-keep="1">Import all</button></div>`;
   }
-  h+=`<details class="sy-adv"${SYNC_OK(c.url)?'':' open'}><summary>Sheet link</summary><input class="txt" id="sy-url" value="${esc(c.url)}" placeholder="https://script.google.com/macros/s/…/exec"><p class="tmut" style="font-size:11px">Apps Script web-app link of the shared sheet (needed to publish). Browsing uses the sheet itself${c.sheet?' (connected)':''}. "💾 Save" copies it into files you pass on, so friends are set up automatically.</p></details>`;
+  h+=`<details class="sy-adv"${SYNC_OK(c.url)?'':' open'}><summary>Sheet link</summary><input class="txt" id="sy-url" value="${esc(c.url)}" placeholder="https://script.google.com/macros/s/…/exec"><p class="tmut" style="font-size:11px">Apps Script web-app link of the shared sheet (needed to publish). Browsing uses the sheet itself${c.sheet?' (connected)':''}. "⬇️ Download" copies it into files you pass on, so friends are set up automatically.</p></details>`;
   openSheet(h);
 }
 function syncReadForm(){ const c=syncCfg(); const v=id=>{ const e=document.getElementById(id); return e?e.value.trim():null; };
@@ -1423,7 +1425,7 @@ function renderInfo(){
   o+=`<div><span class="k tier">★★★★</span>Headliner</div><div><span class="k tier">★★★</span>Major act</div><div><span class="k tier">★★</span>Notable</div><div><span class="k tier">★</span>Support / local</div>`;
   for(const st of STAGES) o+=`<div><span class="k" style="color:${st.c}">●</span>${st.name}</div>`;
   o+='</div>'; SEC.legend=['🔑 Legend',o];
-  o=`<h3>ℹ️ About this file</h3><p class="note">Set times are transcribed from the published EDC Thailand 2026 set-time graphics (18–20 Dec) and can change; check the official EDC Thailand app on the day. Sunday's Noise Mafia B2B Supergloss end time was unreadable (shown as 10:30 PM). Bios, nationalities, genres and popularity tiers are Claude's best knowledge: acts marked 🌐 or "likely" weren't verified. Works fully offline. Favorites and routes are saved on this phone; use <b>💾 Save</b> (top right) to bake them into a new file.</p>${creditHTML()}`; SEC.about=['ℹ️ About',o];
+  o=`<h3>ℹ️ About this file</h3><p class="note">Set times are transcribed from the published EDC Thailand 2026 set-time graphics (18–20 Dec) and can change; check the official EDC Thailand app on the day. Sunday's Noise Mafia B2B Supergloss end time was unreadable (shown as 10:30 PM). Bios, nationalities, genres and popularity tiers are Claude's best knowledge: acts marked 🌐 or "likely" weren't verified. Works fully offline. Favorites and routes save automatically on this phone. <b>⬇️ Download</b> (top right) makes a standalone file copy with them inside, to keep as a backup or pass on.</p>${creditHTML()}`; SEC.about=['ℹ️ About',o];
   SEC.venue=['🎡 Venue, rules &amp; about', SEC.venue[1].replace('<h3>🎡 Venue</h3>','<h3>🎡 Venue</h3>')+SEC.entry[1]+SEC.about[1]];
   SEC.travel=['🚌 Travel &amp; weather', travelHTML()];
   SEC.legend=['🔑 Legend &amp; specials', SEC.legend[1]+SEC.specials[1]+genreGuideHTML()]; delete SEC.specials;
@@ -1483,7 +1485,7 @@ function saveCopy(){
   a.download=`edc-thailand-2026-my-route-${d.getMonth()+1}-${d.getDate()}-${d.getHours()}${String(d.getMinutes()).padStart(2,'0')}.html`;
   a.href=URL.createObjectURL(blob); document.body.appendChild(a); a.click();
   setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1500);
-  toast('💾 Saved a copy with '+S.routes.length+' routes and '+S.favs.length+' favorites to Downloads');
+  toast('⬇️ Downloaded a copy with '+S.routes.length+' routes and '+S.favs.length+' favorites');
 }
 function toast(t){ const el=document.getElementById('toast'); el.textContent=t; el.classList.add('show'); clearTimeout(toast._t); toast._t=setTimeout(()=>el.classList.remove('show'),2600); }
 
@@ -1678,7 +1680,7 @@ if('serviceWorker' in navigator && (location.protocol==='https:'||/^(localhost|1
     }).catch(e=>console.warn('service worker',e));
   });
 }
-/* Import routes & favorites from a file made with "💾 Save" (or the old standalone HTML).
+/* Import routes & favorites from a file made with "⬇️ Download" (or the old standalone HTML).
    Merges: routes with the same id get their sets combined, new routes are added. */
 document.getElementById('impfile').addEventListener('change',e=>{
   const f=e.target.files&&e.target.files[0]; e.target.value=''; if(!f) return;
