@@ -40,6 +40,7 @@ An open app checks for a new version when it comes back to the foreground and ev
 | `index.html` | The whole app for EDC Thailand 2026: data, styles and code in one file. Festival-specific parts sit between `@fest:NAME` / `@end:NAME` markers |
 | `festivals/<id>/` | Replacement regions for another festival (Tomorrowland Thailand 2026 = `tml26`). `tools/build-festivals.py` builds its page from index.html, so every feature reaches every festival |
 | `tools/gen-tml26-data.py` | Generates the Tomorrowland timetable/artist region from `tools/tml26_sched.py` and `tools/tml26_artists.py` |
+| `tools/gen-tml26-links.py` | Generates `festivals/tml26/links.json` (Instagram, Spotify, SoundCloud and bio links per artist) from the research in `tools/tml26_links_src.py` |
 | `sw.js` | Service worker: caches the app for offline use, handles updates |
 | `manifest.webmanifest` | Name, icons and colours used when installing |
 | `icons/` | App icons (regenerate with `python3 tools/make-icons.py icons`) |
