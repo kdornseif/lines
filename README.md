@@ -37,7 +37,9 @@ An open app checks for a new version when it comes back to the foreground and ev
 
 | File | What it is |
 | --- | --- |
-| `index.html` | The whole app: data, styles and code in one file |
+| `index.html` | The whole app for EDC Thailand 2026: data, styles and code in one file. Festival-specific parts sit between `@fest:NAME` / `@end:NAME` markers |
+| `festivals/<id>/` | Replacement regions for another festival (Tomorrowland Thailand 2026 = `tml26`). `tools/build-festivals.py` builds its page from index.html, so every feature reaches every festival |
+| `tools/gen-tml26-data.py` | Generates the Tomorrowland timetable/artist region from `tools/tml26_sched.py` and `tools/tml26_artists.py` |
 | `sw.js` | Service worker: caches the app for offline use, handles updates |
 | `manifest.webmanifest` | Name, icons and colours used when installing |
 | `icons/` | App icons (regenerate with `python3 tools/make-icons.py icons`) |
@@ -45,7 +47,7 @@ An open app checks for a new version when it comes back to the foreground and ev
 
 `__APP_VERSION__` in `index.html` and `sw.js` is replaced by the workflow. A local copy shows version `dev`.
 
-To try it locally: `python3 -m http.server` in this folder, then open http://localhost:8000/ (service workers need `https` or `localhost`, not `file://`).
+To try it locally: `python3 tools/build-festivals.py` (writes the Tomorrowland page next to index.html; don't commit it), then `python3 -m http.server` in this folder, then open http://localhost:8000/ (service workers need `https` or `localhost`, not `file://`).
 
 ## One-time setup (owner)
 
