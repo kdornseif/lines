@@ -6,6 +6,7 @@ const CACHE = 'lines-' + VERSION;
 const CORE = [
   './',
   'index.html',
+  'tomorrowland-thailand-2026.html',
   'manifest.webmanifest',
   'icons/icon-192.png',
   'icons/icon-512.png',
@@ -38,9 +39,11 @@ self.addEventListener('fetch', event => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return; // Google Sheet sync, maps, artist links: straight to the network
 
-  // Pages: always answer from the cache (instant, works offline). Updates arrive via a new VERSION.
+  // Pages (one per festival): always answer from the cache (instant, works offline). Updates arrive via a new VERSION.
   if (req.mode === 'navigate') {
-    event.respondWith(caches.match('index.html', { cacheName: CACHE }).then(r => r || fetch(req)));
+    event.respondWith(caches.match(req, { cacheName: CACHE, ignoreSearch: true })
+      .then(r => r || caches.match('index.html', { cacheName: CACHE }))
+      .then(r => r || fetch(req)));
     return;
   }
   event.respondWith(
