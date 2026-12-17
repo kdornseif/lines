@@ -1,0 +1,1660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0820">
+<title>lines · EDC Thailand 2026</title>
+<meta name="description" content="lines: Get your squads lined up. Offline lineup, timetable and route planner for EDC Thailand 2026.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="48x48" href="icons/favicon-48.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="lines">
+<meta name="application-name" content="lines">
+<style>
+:root{
+  --bg:#0b0820; --bg2:#141033; --card:#1c1745; --card2:#251e5a; --line:#3a3180;
+  --text:#f3f0ff; --dim:#a9a2d6; --mute:#6f68a3;
+  --gold:#ffcf4a; --gold2:#ff9f1c; --thai-red:#e0313a; --thai-blue:#2d2a7c;
+  --fav:#ff4fa3; --ok:#3ee08f; --warn:#ffb020; --bad:#ff5a5a;
+  --kf:#ff5fd2; --cg:#38b6ff; --ng:#b77bff; --sb:#41e4ff; --bj:#59f29a; --bb:#ffd23f;
+  --ppm:1.6; --colw:124px; --timew:46px; --fs:13px; --namefs:12.5px;
+  --radius:10px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font:var(--fs)/1.35 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Thai","Noto Sans",sans-serif;-webkit-text-size-adjust:100%}
+body{padding-bottom:env(safe-area-inset-bottom)}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--sb)}
+
+/* ---------- header (v3) ---------- */
+.hrow{display:flex;align-items:center;gap:8px}
+.hrow h1{white-space:nowrap}
+.hrow.nav{margin-top:6px;gap:6px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.hrow.nav::-webkit-scrollbar{display:none}
+.hrow.nav .seg button{padding:5px 9px;font-size:12.5px}
+.setbtn{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:6px;padding:6px 10px}
+.setbtn .caret{color:var(--dim);transition:transform .15s}
+.setbtn[aria-expanded="true"]{background:var(--card2);border-color:#6b5fd6}
+.setbtn[aria-expanded="true"] .caret{transform:rotate(180deg)}
+.badge{background:var(--fav);color:#fff;border-radius:999px;padding:0 7px;font-size:11px}
+.spanel{position:absolute;left:6px;right:6px;top:calc(100% - 2px);background:#17123d;border:1px solid #6b5fd6;border-radius:12px;padding:10px;max-height:calc(100dvh - 120px);overflow:auto;box-shadow:0 12px 40px #000c;z-index:60}
+.spanel select{width:100%}
+.legbar{position:fixed;left:0;right:0;bottom:0;z-index:45;display:flex;gap:6px;overflow-x:auto;padding:6px 8px calc(6px + env(safe-area-inset-bottom));background:#0e0a28ee;border-top:1px solid var(--line);scrollbar-width:none;backdrop-filter:blur(6px)}
+.legbar::-webkit-scrollbar{display:none}
+.legbar button{flex:0 0 auto;border:1px solid var(--line);background:var(--bg2);border-radius:999px;padding:6px 11px;font-size:12.5px;font-weight:600;color:var(--text);white-space:nowrap}
+body{padding-bottom:calc(52px + env(safe-area-inset-bottom))}
+body.v-grid{overflow:hidden;height:100dvh}
+body.v-grid main{padding:4px 4px 0}
+/* ---------- details extras ---------- */
+.gdesc{display:grid;gap:5px;margin:8px 0;font-size:12px;color:#d9d4ff}
+.linkbox{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:8px 0;background:#120d34}
+.alinks{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:3px 0 6px;font-size:12.5px}
+.abio{margin:2px 0 8px}.abt{font-size:12.5px;color:var(--text);margin:0 0 4px;line-height:1.35}
+.sycheck{display:flex;align-items:center;gap:6px;padding:5px 2px;font-size:13px;border-bottom:1px solid #ffffff10}.sycheck small{color:var(--dim);margin-left:auto;text-align:right}.sycheck input{width:18px;height:18px;flex:0 0 auto}
+.sygrp{margin:8px 0 2px;font-weight:800;font-size:12px;color:var(--sb);text-transform:uppercase;letter-spacing:.6px}.sygrp small{color:var(--dim);text-transform:none;font-weight:500}
+.sy-msg{font-size:12.5px;padding:6px 8px;border-radius:8px;background:#ffffff0d;margin:6px 0}.sy-adv summary{cursor:pointer;color:var(--dim);font-size:12px;margin-top:8px}
+.alinks a{border:1px solid var(--line);border-radius:999px;padding:2px 9px;text-decoration:none;font-size:12px;color:var(--sb);background:#0e0a28}
+.credit{margin-top:14px;padding:10px 12px;border:1px solid var(--gold);border-radius:10px;background:#1d1608;font-size:12px;display:grid;gap:4px}
+/* ---------- route style ---------- */
+.swatches{display:flex;flex-wrap:wrap;gap:8px}
+.sw{width:34px;height:34px;border-radius:50%;border:2px solid #0b0820;box-shadow:0 0 0 1px var(--line);padding:0;position:relative;overflow:hidden}
+.sw.on{box-shadow:0 0 0 3px #fff}
+.sw.custom{background:conic-gradient(red,yellow,lime,cyan,blue,magenta,red);display:inline-block}
+.sw.custom input{opacity:0;width:100%;height:100%;cursor:pointer}
+/* ---------- travel & weather ---------- */
+.tsec{border:1px solid var(--line);background:var(--bg2);border-radius:10px;padding:9px 11px;margin:8px 0;font-size:12.8px}
+.tsec .th{font-weight:800;margin-bottom:4px}
+.tmut{color:var(--dim);font-weight:500}
+.tlinks{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.tlinks a,.tlist a{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:2px 9px;text-decoration:none;font-size:12px;color:var(--sb);background:#0e0a28}
+.tlist{margin:4px 0 0;padding-left:16px}.tlist li{margin:4px 0}
+.wday{border:1px solid var(--line);border-radius:10px;margin:8px 0;overflow:hidden;background:var(--bg2)}
+.wday .wh{display:flex;flex-direction:column;gap:2px;padding:7px 10px;background:#140f38;font-size:12.5px}
+.wday .wh span{color:var(--dim);font-size:11.5px}
+.wrow{display:grid;grid-template-columns:96px 24px 1fr;gap:6px;padding:6px 10px;border-top:1px solid #241e5c;font-size:12.5px;align-items:start}
+.wrow .wt{color:var(--dim);font-variant-numeric:tabular-nums}
+.wrow .wi{font-size:16px;line-height:1}
+/* ---------- set actions + route lines ---------- */
+.set .nmrow{display:flex;align-items:flex-start;gap:4px}
+.set .nmrow .nm{flex:1;min-width:0;word-break:normal;overflow-wrap:break-word;hyphens:auto}
+@container (max-width:118px){ .set .nmrow{flex-direction:column-reverse;align-items:flex-start;gap:1px} .set .nmrow .nm{width:100%} .set .meta .tm{font-size:9.5px} }
+.flagbtn{flex:0 0 auto;display:inline-flex;align-items:center;gap:2px;border:1px solid #ffffff26;background:#0b082099;border-radius:7px;padding:1px 4px;font-size:12px;line-height:1.2;color:var(--dim)}
+.flagbtn i{font-family:Georgia,serif;font-weight:800;font-size:12px;color:var(--text)}
+.flagbtn .fls{display:inline-flex;gap:1px}
+.flagbtn .thaiflag{font-size:9px;padding:0 3px}
+.set .meta{display:flex;align-items:center;gap:5px;flex-wrap:nowrap;overflow:hidden}
+.set .meta .ic{margin:0;font-size:11px}
+.set .stars{color:var(--gold);font-size:10px;letter-spacing:-1px;white-space:nowrap}
+.gchips{display:flex;gap:3px;flex-wrap:nowrap;overflow:hidden;margin-top:2px}
+.gch{font-size:9.5px;font-weight:800;line-height:1.3;padding:0 5px;border-radius:4px;background:color-mix(in srgb,var(--gc) 26%,transparent);color:var(--gc);border:1px solid color-mix(in srgb,var(--gc) 55%,transparent);white-space:nowrap}
+.set .top1{display:flex;gap:4px;align-items:center;min-height:13px}
+.set .top1 .ic{margin-left:auto;margin-top:0}
+.acts{display:flex;gap:4px;margin-top:auto;padding-bottom:var(--bandpad,0px);flex-wrap:wrap}
+.sa{width:26px;height:24px;border-radius:7px;border:1px solid #ffffff22;background:#0b082099;color:var(--dim);font-size:14px;font-weight:800;line-height:1;display:inline-flex;align-items:center;justify-content:center;padding:0}
+.set{container-type:inline-size}
+@container (max-width:112px){ .acts{gap:2px} .sa{width:21px;height:21px;font-size:12px;border-radius:6px} .sa svg{width:12px;height:12px} }
+@container (max-width:88px){ .sa{width:18px;height:19px;font-size:11px} .sa svg{width:11px;height:11px} .acts{gap:1px} }
+.sa[data-sinfo]{font-family:Georgia,serif;font-style:italic;font-size:15px}
+.sa[data-path].on{background:var(--rc);color:#111;border-color:var(--rc)}
+.sa:active{transform:scale(.92)}
+.set.dim .acts{visibility:hidden}
+.lrow .acts{margin:0;flex-wrap:nowrap}
+.lrow{grid-template-columns:auto 1fr auto}
+.rlines{position:absolute;left:0;top:0;pointer-events:none;z-index:4;overflow:visible}
+.rgrid,.grid{position:relative}
+.set .star,.set .rdots{display:none}
+.rpicker .rtoggle{margin:6px 0}
+/* tighter day/view row so it fits large phone fonts */
+.hrow.nav{overflow:visible}
+.hrow.nav .seg{flex:1 1 auto;min-width:0;overflow:hidden}
+.hrow.nav .seg button{flex:1 1 auto;min-width:0;padding:5px 4px;font-size:12px}
+/* ---------- stage-rows timetable ---------- */
+.gridwrap.rows{max-height:none;height:var(--gridh,70vh)}
+.rgrid{display:grid;grid-template-columns:var(--labw) var(--trackw);grid-template-rows:22px repeat(var(--nrows),minmax(56px,1fr));min-height:100%;width:max-content;min-width:100%}
+.rcorner{position:sticky;left:0;top:0;z-index:8;background:#120d34;border-right:1px solid var(--line);border-bottom:1px solid var(--line);font-size:9.5px;color:var(--dim);display:flex;align-items:center;justify-content:center}
+.rtime{position:sticky;top:0;z-index:6;background:#120d34;border-bottom:1px solid var(--line)}
+.rtick{position:absolute;top:3px;font-size:10px;color:var(--dim);transform:translateX(-50%);white-space:nowrap}
+.rtick.h{color:var(--text);font-weight:700}
+.rlab{position:sticky;left:0;z-index:5;background:#120d34;border-right:1px solid var(--line);border-bottom:1px solid #2a2366;border-left:4px solid var(--sc);display:flex;flex-direction:column;justify-content:center;padding:2px 4px;font-weight:800;font-size:10.5px;line-height:1.1;color:var(--sc);word-break:break-word}
+body.dev-cover .rlab{font-size:9.5px;letter-spacing:-.2px}
+.rlab small{display:block;font-weight:600;color:var(--dim);font-size:9px;margin-top:3px}
+.rtrack{position:relative;border-bottom:1px solid #2a2366}
+.vline{position:absolute;top:0;bottom:0;border-left:1px dashed #2b2470;pointer-events:none}
+.vline.half{border-left-style:dotted;border-color:#211b57}
+.vsun{position:absolute;top:0;bottom:0;border-left:2px solid #ff9f1c88;pointer-events:none;z-index:0}
+.rtrack .set{z-index:1}
+.vnow{position:absolute;top:0;bottom:0;border-left:2px solid #ff2a2a;box-shadow:0 0 8px #ff2a2a;z-index:6;pointer-events:none}
+.rtime .vnowlab{position:absolute;top:2px;transform:translateX(-50%);background:#ff2a2a;color:#fff;font-size:10px;padding:0 5px;border-radius:4px;z-index:7}
+.rtrack .set{top:3px;bottom:3px;right:auto;height:auto;padding:calc(3px + var(--lane,0px)) 6px 4px;justify-content:space-evenly;gap:0;container-type:size}
+body.rl-bottom .rtrack .set{padding:4px 6px calc(3px + var(--lane,0px))}
+.rtrack .set>*{flex-shrink:0}
+.rtrack .set .acts{margin-top:0;padding-bottom:0;flex-wrap:nowrap;gap:clamp(3px,2.5cqw,8px)}
+.rtrack .set .nm{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:clamp(12px,min(20cqh,10cqw),24px)}
+.rtrack .set.t1 .nm{font-size:clamp(13px,min(22cqh,11cqw),26px)}
+.rtrack .set .tm{white-space:nowrap;font-size:clamp(10px,min(13cqh,9cqw),16px)}
+.rtrack .set .stars{font-size:clamp(10px,min(13cqh,9cqw),16px)}
+.rtrack .set .ic{font-size:clamp(11px,11cqh,15px)}
+.rtrack .set .gch{font-size:clamp(9.5px,min(12cqh,8.5cqw),14px);padding:0 clamp(4px,2cqh,8px)}
+.rtrack .set .flagbtn{font-size:clamp(12px,11cqh,16px)}
+.rtrack .set .flagbtn i{font-size:clamp(12px,11cqh,16px)}
+.rtrack .set .sa{width:clamp(22px,min(30cqh,20cqw),44px);height:clamp(21px,27cqh,38px);font-size:clamp(13px,16cqh,20px)}
+.rtrack .set .sa svg{width:clamp(13px,14cqh,20px);height:clamp(13px,14cqh,20px)}
+@container (max-height:78px){ .rtrack .set .gchips{display:none} }
+.rtrack .set .tm{display:block}
+.rday{position:absolute;top:2px;font-size:10.5px;font-weight:900;color:#111;background:var(--gold);border-radius:4px;padding:0 5px;z-index:2}
+.dsep{position:absolute;top:0;bottom:0;background:repeating-linear-gradient(135deg,#0b0820 0 6px,#17123d 6px 12px);border-left:2px solid var(--gold);display:flex;align-items:center;justify-content:center}
+.dsep span{writing-mode:vertical-rl;font-size:10px;font-weight:800;color:var(--gold)}
+.dhost{position:absolute;top:1px;font-size:9px;color:var(--dim);z-index:2;pointer-events:none}
+.dayslim{font-weight:800;font-size:13px;margin:10px 4px 4px}
+
+header.top{position:sticky;top:0;z-index:50;background:linear-gradient(180deg,#120d34 0%,#0b0820 100%);border-bottom:1px solid var(--line);padding:8px 10px 6px}
+.brand{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.brand h1,.hrow h1{margin:0;font-size:17px;letter-spacing:.5px;font-weight:800;background:linear-gradient(90deg,var(--kf),var(--cg),var(--bj),var(--bb));-webkit-background-clip:text;background-clip:text;color:transparent}
+.brand .sub{color:var(--dim);font-size:11px}
+.brand .spacer{flex:1}
+.row{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:6px}
+.seg{display:inline-flex;background:var(--bg2);border:1px solid var(--line);border-radius:999px;padding:2px;overflow:auto;max-width:100%}
+.seg button{border:0;background:transparent;padding:6px 11px;border-radius:999px;white-space:nowrap;color:var(--dim);font-weight:600}
+.seg button.on{background:var(--card2);color:var(--text);box-shadow:inset 0 0 0 1px #6b5fd6}
+.btn{border:1px solid var(--line);background:var(--bg2);border-radius:999px;padding:6px 11px;font-weight:600;color:var(--text);white-space:nowrap}
+.btn.prim{background:linear-gradient(90deg,#7b3cff,#ff4fa3);border-color:transparent}
+.btn.small{padding:4px 9px;font-size:12px}
+select.btn{appearance:none;-webkit-appearance:none;padding-right:22px;background-image:linear-gradient(45deg,transparent 50%,var(--dim) 50%),linear-gradient(135deg,var(--dim) 50%,transparent 50%);background-position:calc(100% - 12px) 55%,calc(100% - 7px) 55%;background-size:5px 5px;background-repeat:no-repeat}
+.livebar{display:none;margin-top:6px;padding:6px 10px;border-radius:8px;background:#2a0f2f;border:1px solid var(--fav);font-size:12px}
+.livebar.show{display:block}
+
+/* ---------- filters ---------- */
+details.filters{margin-top:6px}
+details.filters>summary{list-style:none;display:inline-flex;gap:6px;align-items:center;cursor:pointer;color:var(--dim);font-weight:600}
+details.filters>summary::-webkit-details-marker{display:none}
+details.filters>summary .badge{background:var(--fav);color:#fff;border-radius:999px;padding:0 7px;font-size:11px}
+.fpanel{margin-top:6px;padding:8px;border:1px solid var(--line);border-radius:var(--radius);background:var(--bg2);max-height:52vh;overflow:auto}
+.fgroup{margin-bottom:8px}
+.fgroup h4{margin:0 0 4px;font-size:11px;text-transform:uppercase;letter-spacing:.8px;color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.chip{border:1px solid var(--line);background:transparent;border-radius:999px;padding:4px 9px;font-size:12px;color:var(--dim)}
+.chip.on{color:#111;background:var(--c,#cfc8ff);border-color:var(--c,#cfc8ff);font-weight:700}
+input.search{width:100%;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:#0e0a28}
+
+/* ---------- main ---------- */
+main{padding:8px 8px 20px}
+.dayhead{display:flex;align-items:baseline;gap:8px;margin:14px 2px 6px}
+.dayhead h2{margin:0;font-size:16px}
+.dayhead .meta{color:var(--dim);font-size:12px}
+
+/* grid */
+.gridwrap{overflow:auto;border:1px solid var(--line);border-radius:var(--radius);background:var(--bg2);max-height:calc(100vh - 150px);overscroll-behavior:contain;position:relative}
+.grid{display:grid;grid-template-columns:var(--timew) repeat(var(--ncols),var(--colw));position:relative;min-width:max-content}
+.ghead{position:sticky;top:0;z-index:5;background:#120d34;border-bottom:1px solid var(--line);padding:6px 4px;text-align:center;font-weight:800;font-size:11.5px;letter-spacing:.4px;line-height:1.15}
+.ghead small{display:block;font-weight:600;color:var(--dim);font-size:9.5px;letter-spacing:0;margin-top:2px}
+.ghead.corner{left:0;z-index:7}
+.ghead .bar{height:3px;border-radius:3px;margin:4px 6px 0;background:var(--sc)}
+.timecol{position:sticky;left:0;z-index:4;background:#120d34;border-right:1px solid var(--line)}
+.tick{position:absolute;left:0;right:0;font-size:10px;color:var(--dim);text-align:right;padding-right:4px;transform:translateY(-6px)}
+.col{position:relative;border-right:1px solid #2a2366}
+.hline{position:absolute;left:0;right:0;border-top:1px dashed #2b2470;pointer-events:none}
+.hline.half{border-top-style:dotted;border-color:#211b57}
+.sunline{position:absolute;left:0;right:0;border-top:2px solid #ff9f1c88;pointer-events:none;z-index:2}
+.sunline span{position:absolute;right:3px;top:-14px;font-size:9.5px;color:#ffb55a}
+.nowline{position:absolute;left:0;right:0;border-top:2px solid #ff2a2a;z-index:6;pointer-events:none;box-shadow:0 0 8px #ff2a2a}
+.lnow{position:relative;height:0;border-top:2px solid #ff2a2a;box-shadow:0 0 8px #ff2a2a;margin:6px 0 10px;scroll-margin-top:120px}.lnow span{position:absolute;left:4px;top:-9px;font-size:10px;font-weight:800;background:#ff2a2a;color:#fff;padding:0 6px;border-radius:4px}
+.nowline span{position:absolute;left:2px;top:-15px;font-size:10px;background:#ff2a2a;color:#fff;padding:0 5px;border-radius:4px}
+
+.set{position:absolute;left:3px;right:3px;border-radius:8px;padding:4px 5px 3px;background:linear-gradient(160deg,var(--card2),var(--card));border:1px solid #4b40a8;border-left:3px solid var(--sc);overflow:hidden;display:flex;flex-direction:column;gap:1px;cursor:pointer;transition:opacity .15s}
+.set .nm{font-weight:800;font-size:var(--namefs);line-height:1.12;word-break:break-word}
+.set .tm{font-size:10px;color:var(--dim)}
+.set .fl{font-size:12px;line-height:1}
+.set .ic{font-size:11px;line-height:1;margin-top:auto}
+.set.dim{opacity:.16}
+.set.fav{box-shadow:0 0 0 2px var(--fav),0 0 12px #ff4fa366}
+.set .star{position:absolute;right:3px;top:2px;font-size:12px;color:var(--fav);text-shadow:0 0 4px #000}
+.rdots{display:inline-flex;gap:2px;vertical-align:middle}
+.rdot{display:inline-block;width:9px;height:9px;border-radius:50%;box-shadow:0 0 0 1.5px #0b0820}
+.set .rdots{position:absolute;right:3px;bottom:3px}
+.set.inroute{box-shadow:inset 0 0 0 1.5px var(--rc)}
+.rchips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.rchip{border:1.5px solid var(--rc);background:transparent;color:var(--text);border-radius:999px;padding:5px 11px;font-weight:700}
+.rchip.on{background:var(--rc);color:#111}
+.rchip .n{font-weight:600;opacity:.75;margin-left:4px;font-size:11px}
+.rtoggle{display:flex;align-items:center;gap:8px;width:100%;text-align:left;border:1.5px solid var(--rc);background:transparent;border-radius:10px;padding:8px 10px;margin:5px 0;font-weight:700}
+.rtoggle.on{background:color-mix(in srgb,var(--rc) 25%,transparent)}
+.rtoggle .ck{margin-left:auto;font-size:16px}
+.cmpwrap{overflow:auto;border:1px solid var(--line);border-radius:var(--radius);background:var(--bg2);max-height:calc(100vh - 170px)}
+.cmp{display:grid;position:relative;min-width:max-content}
+body.dev-main .cmp,body.dev-mainland .cmp,body.dev-desktop .cmp{min-width:0}
+.cmp .ghead{border-bottom:3px solid var(--rc)}
+.tog{position:absolute;left:2px;right:2px;border-radius:3px}
+.tog.all{background:#3ee08f}.tog.some{background:#ffb020}
+.cset{position:absolute;left:3px;right:3px;border-radius:7px;padding:3px 5px;background:linear-gradient(160deg,var(--card2),var(--card));border:1px solid #4b40a8;border-left:4px solid var(--sc);overflow:hidden;cursor:pointer;font-size:11.5px;line-height:1.15}
+.cset b{display:block;font-size:12px}
+.cset .st{color:var(--dim);font-size:10px}
+.cset.together{box-shadow:0 0 0 2px #3ee08f}
+.cset.withsome{box-shadow:0 0 0 2px #ffb020}
+.cset.clash{border-color:var(--bad);background:repeating-linear-gradient(135deg,#3a1030 0 6px,#251e5a 6px 12px)}
+.meet{border:1px solid var(--line);border-radius:10px;background:var(--bg2);padding:8px 10px;margin:6px 0;font-size:12.5px;display:flex;gap:10px;align-items:flex-start}
+.meet .mt{font-variant-numeric:tabular-nums;color:var(--dim);min-width:84px}
+.meet.all{border-left:4px solid #3ee08f}.meet.some{border-left:4px solid #ffb020}.meet.apart{border-left:4px solid #6f68a3}
+textarea.code{width:100%;min-height:80px;background:#0e0a28;border:1px solid var(--line);border-radius:8px;padding:8px;font:12px ui-monospace,monospace;color:var(--text)}
+input.txt{width:100%;padding:9px 10px;border-radius:8px;border:1px solid var(--line);background:#0e0a28}
+.set.t1 .nm{font-size:calc(var(--namefs) + 1.5px);color:#fff}
+.set.thai{background:linear-gradient(160deg,#3a2a06,#241b52 70%);border:1px solid var(--gold);border-left:3px solid var(--gold);box-shadow:inset 0 0 14px #ffcf4a33}
+.set.thai.likely{border-style:dashed}
+.set.thai .nm{color:var(--gold)}
+.set.short .tm{display:none}
+.set.short .gchips{display:none}
+.set.live{outline:2px solid var(--ok);outline-offset:-1px}
+
+/* flags */
+.flag{display:inline-block;margin-right:2px}
+.thaiflag{display:inline-flex;align-items:center;gap:3px;background:linear-gradient(90deg,var(--thai-red),#fff 35%,var(--thai-blue) 50%,#fff 65%,var(--thai-red));border-radius:4px;padding:0 4px;font-size:10px;font-weight:900;color:#1a1440;box-shadow:0 0 6px #ffcf4a88;border:1px solid var(--gold)}
+.thaiflag.likely{opacity:.85;border-style:dashed}
+.unk{opacity:.55}
+
+/* list */
+details.grp{border:1px solid var(--line);border-radius:var(--radius);margin:8px 0;background:var(--bg2);overflow:hidden}
+details.grp>summary{list-style:none;padding:9px 11px;display:flex;align-items:center;gap:8px;font-weight:800;cursor:pointer;background:#140f38}
+details.grp>summary::-webkit-details-marker{display:none}
+details.grp>summary .cnt{margin-left:auto;color:var(--dim);font-weight:600;font-size:12px}
+details.grp>summary::before{content:"▸";color:var(--dim);transition:transform .15s}
+details.grp[open]>summary::before{transform:rotate(90deg)}
+.lrow{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;padding:8px 10px;border-top:1px solid #241e5c;cursor:pointer}
+.lrow:active{background:#1d1750}
+.lrow .t{font-variant-numeric:tabular-nums;color:var(--dim);font-size:12px;min-width:84px}
+.lrow .n{font-weight:800}
+.lrow .s{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}
+.pill{font-size:10.5px;border-radius:999px;padding:1px 7px;border:1px solid var(--line);color:var(--dim);white-space:nowrap}
+.pill.stage{color:#111;font-weight:800;border:0;background:var(--sc)}
+.lrow.thai{background:linear-gradient(90deg,#3a2a0655,transparent 60%);border-left:3px solid var(--gold)}
+.lrow.thai .n{color:var(--gold)}
+
+.lrow .starbtn{border:0;background:transparent;font-size:20px;color:var(--mute);padding:2px 4px}
+.lrow.fav .starbtn{color:var(--fav)}
+.tier{letter-spacing:-1px;color:var(--gold)}
+.lrow .desc{grid-column:2/4;color:var(--dim);font-size:12px;display:none}
+body.showdesc .lrow .desc{display:block}
+
+/* two-column list on wide */
+.lcols{display:block}
+@media (min-width:760px){ .lcols{columns:2;column-gap:10px} .lcols details.grp{break-inside:avoid} }
+
+/* plan */
+.plan{display:grid;gap:0}
+.pcard{border:1px solid var(--line);background:var(--bg2);border-left:4px solid var(--sc);border-radius:var(--radius);padding:9px 11px;display:flex;gap:10px;align-items:center}
+.pcard.thai{border-left-color:var(--gold)}
+.pcard .pt{font-variant-numeric:tabular-nums;color:var(--dim);font-size:12px;min-width:86px}
+.pcard .pn{font-weight:800}
+.pcard .ps{font-size:11.5px;color:var(--dim)}
+.leg{margin:0 0 0 26px;border-left:2px dashed #5b50c0;padding:7px 0 7px 14px;font-size:12px;color:var(--dim)}
+.leg b{color:var(--text)}
+.leg.warn{border-left-color:var(--warn)} .leg.warn b{color:var(--warn)}
+.leg.bad{border-left-color:var(--bad)} .leg.bad b{color:var(--bad)}
+.leg.ok b{color:var(--ok)}
+.empty{padding:20px;text-align:center;color:var(--dim);border:1px dashed var(--line);border-radius:var(--radius)}
+.plansum{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 10px}
+.plansum .pill{font-size:11.5px;padding:3px 9px}
+
+/* info + legend */
+section.info{margin-top:18px}
+section.info h3{margin:16px 2px 8px;font-size:15px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
+.icard{border:1px solid var(--line);background:var(--bg2);border-radius:var(--radius);padding:9px 11px;font-size:12.5px}
+.icard .h{font-weight:800;margin-bottom:3px}
+.icard .i{font-size:18px;margin-right:6px}
+.legend{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px 12px;border:1px solid var(--line);background:var(--bg2);border-radius:var(--radius);padding:10px 12px;font-size:12.5px}
+.legend div{display:flex;gap:8px;align-items:center}
+.legend .k{min-width:30px;text-align:center;font-size:16px}
+.note{color:var(--mute);font-size:11.5px;margin:8px 2px}
+.uncon{font-size:10px;border:1px dashed var(--warn);color:var(--warn);border-radius:4px;padding:0 4px;margin-left:4px;white-space:nowrap}
+
+/* sheet */
+.scrim{position:fixed;inset:0;background:#000a;z-index:90;display:none}
+.scrim.show{display:block}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:100;background:#17123d;border-top:1px solid #6b5fd6;border-radius:16px 16px 0 0;padding:14px 16px calc(16px + env(safe-area-inset-bottom));max-height:82vh;overflow:auto;transform:translateY(105%);transition:transform .2s ease}
+.sheet:not(.show){visibility:hidden;transition:transform .2s ease,visibility 0s .2s}
+.sheet.show{transform:none}
+@media (min-width:700px){ .sheet{left:50%;right:auto;width:560px;margin-left:-280px;bottom:20px;border-radius:16px;border:1px solid #6b5fd6} }
+.sheet h3{margin:0 0 4px;font-size:20px}
+.sheet .kv{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.sheet p{color:#d9d4ff;margin:8px 0}
+.sheet .row{margin-top:10px}
+.sheet .x{position:absolute;right:12px;top:10px;border:0;background:transparent;font-size:22px;color:var(--dim)}
+.walktbl{border-collapse:collapse;font-size:12px;margin-top:6px}
+.walktbl td,.walktbl th{border:1px solid var(--line);padding:3px;text-align:center}
+.walktbl input{width:42px;background:#0e0a28;border:1px solid var(--line);border-radius:4px;text-align:center;padding:2px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#2b2370;border:1px solid #6b5fd6;padding:8px 14px;border-radius:999px;z-index:200;font-size:13px;display:none}
+.toast.show{display:block}
+
+/* device modes (body classes set by JS) */
+body.dev-cover{--colw:122px;--ppm:1.55;--timew:42px;--fs:13px;--namefs:12px}
+body.dev-main{--ppm:1.22;--timew:44px;--fs:13.5px;--namefs:12.5px}
+body.dev-mainland{--ppm:0.98;--timew:44px;--fs:13px;--namefs:12px}
+body.dev-desktop{--colw:minmax(150px,1fr);--ppm:1.7;--timew:56px;--fs:14px;--namefs:13.5px}
+body.dev-desktop .grid{grid-template-columns:var(--timew) repeat(var(--ncols),minmax(150px,1fr));min-width:0}
+body.dev-main .grid,body.dev-mainland .grid{min-width:0;grid-template-columns:var(--timew) repeat(var(--ncols),minmax(0,1fr))}
+body.dev-main .set .ic,body.dev-mainland .set .ic{font-size:10px}
+body.big{--fs:15px;--namefs:14px}
+body.dev-cover.big{--colw:140px;--ppm:1.8}
+body.dev-cover .gridwrap{max-height:calc(100vh - 128px)}
+@media print{ header.top,.sheet,.scrim{display:none!important} .gridwrap{max-height:none;overflow:visible} }
+/* ---------- lines app shell (PWA) ---------- */
+.hrow h1 small{display:inline-block;margin-left:6px;font-size:10px;letter-spacing:.6px;font-weight:700;-webkit-text-fill-color:var(--dim);color:var(--dim);vertical-align:2px}
+.updbar{position:fixed;left:8px;right:8px;bottom:calc(58px + env(safe-area-inset-bottom));z-index:210;display:flex;align-items:center;gap:8px;background:#2b2370;border:1px solid #6b5fd6;border-radius:12px;padding:8px 10px;box-shadow:0 8px 30px #000a;font-size:13px}
+.updbar[hidden]{display:none}
+.updbar span{flex:1}
+.appbox{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:0 0 8px;background:#120d34}
+.appbox .row{margin-top:6px}
+</style>
+</head>
+<body>
+<!-- Saved planner state. "Save copy" rewrites this block so favorites/routes travel with the file. -->
+<script id="saved-state" type="application/json">{}</script>
+
+<header class="top" id="hdr">
+  <div class="hrow">
+    <h1 title="lines · Get your squads lined up">lines<small>EDC TH 2026</small></h1>
+    <button class="btn setbtn" id="setbtn" aria-expanded="false">⚙︎ Settings <span class="badge" id="fcount" hidden></span><span class="caret">▾</span></button>
+    <button class="btn small" data-act="savecopy" title="Save a copy with your favorites and routes">💾 Save</button>
+  </div>
+  <div class="hrow nav">
+    <div class="seg" id="days"></div>
+    <div class="seg" id="views">
+      <button data-v="grid">Grid</button><button data-v="list">List</button><button data-v="plan">Routes</button>
+    </div>
+  </div>
+  <div class="spanel" id="spanel" hidden>
+      <div class="fgroup"><h4>Device</h4><select id="dev" class="btn small" aria-label="Device mode">
+        <option value="auto">📱 Auto (detect fold state)</option>
+        <option value="cover">Fold – folded (cover screen)</option>
+        <option value="main">Fold – unfolded</option>
+        <option value="mainland">Fold – unfolded landscape</option>
+        <option value="desktop">Tablet / desktop</option>
+      </select></div>
+      <div class="fgroup"><h4>Single tap on a set</h4><div class="seg" id="tapact"></div></div>
+      <div class="fgroup"><h4>Route lines in each set</h4><div class="seg" id="rlpos"></div></div>
+      <div class="fgroup"><h4>Friends</h4><button class="btn small" data-act="sync">👥 Shared routes</button> <button class="btn small" data-act="importfile" title="Bring in routes and favorites from a file saved with 💾 Save">📂 Import saved file</button></div>
+      <div class="fgroup"><h4>Default route (path icon &amp; tap)</h4><div class="chips" id="defr"></div></div>
+      <div class="fgroup"><h4>Show route lines</h4><div class="chips" id="showr"></div></div>
+      <div class="fgroup"><h4>Timetable layout</h4><div class="seg" id="layout"></div></div>
+      <div class="fgroup"><h4>Timetable zoom</h4><div class="seg" id="zoom"></div></div>
+      <div class="fgroup"><input class="search" id="q" type="search" placeholder="Search artist…" autocomplete="off"></div>
+      <div class="fgroup"><h4>Group list by</h4><div class="seg" id="groupby"></div></div>
+      <div class="fgroup"><h4>Stage</h4><div class="chips" id="fstage"></div></div>
+      <div class="fgroup"><h4>Genre</h4><div class="chips" id="fgenre"></div></div>
+      <div class="fgroup"><h4>Popularity</h4><div class="chips" id="ftier"></div></div>
+      <div class="fgroup"><h4>Quick</h4><div class="chips" id="fquick"></div></div>
+      <div class="fgroup"><h4>Display</h4><div class="chips" id="fdisp"></div></div>
+      <div class="row"><button class="btn small" id="clearf">Clear filters</button><span style="flex:1"></span><button class="btn small prim" id="setdone">Done</button></div>
+  </div>
+  <div class="livebar" id="livebar"></div>
+</header>
+
+<main id="main"></main>
+<nav class="legbar" id="legbar"></nav>
+
+<div class="scrim" id="scrim"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true"></div>
+<div class="toast" id="toast"></div>
+<div class="updbar" id="updbar" hidden><span>✨ A new version of lines is ready.</span><button class="btn small prim" data-act="appupdate">Reload</button><button class="btn small" data-act="updlater">Later</button></div>
+<input type="file" id="impfile" accept=".html,.htm,text/html" hidden>
+
+<script>
+/* ======================================================================
+   DATA — set times transcribed from the published EDC Thailand 2026
+   set-time graphics (Dec 18–20). Times are local Phuket time (UTC+7).
+   ====================================================================== */
+const STAGES = [
+  {id:'kf', name:'kineticFIELD',  short:'KINETIC', c:'var(--kf)', hex:'#ff5fd2'},
+  {id:'cg', name:'circuitGROUNDS',short:'CIRCUIT', c:'var(--cg)', hex:'#38b6ff'},
+  {id:'ng', name:'neonGARDEN',    short:'NEON',    c:'var(--ng)', hex:'#b77bff'},
+  {id:'sb', name:'stereoBLOOM',   short:'STEREO',  c:'var(--sb)', hex:'#41e4ff'},
+  {id:'bj', name:'bionicJUNGLE',  short:'BIONIC',  c:'var(--bj)', hex:'#59f29a'},
+  {id:'bb', name:'BOOMBOX',       short:'BOOMBOX', c:'var(--bb)', hex:'#ffd23f'},
+];
+const DAYS = [
+  {id:'fri', label:'Fri 18', long:'Friday, December 18', date:'2026-12-18'},
+  {id:'sat', label:'Sat 19', long:'Saturday, December 19', date:'2026-12-19'},
+  {id:'sun', label:'Sun 20', long:'Sunday, December 20', date:'2026-12-20'},
+];
+/* Stage hosts / takeovers. sure:false = inferred from who is booked there. */
+const HOSTS = {
+  fri:{cg:{t:'Bassrush',sure:false}, ng:{t:'Factory 93',sure:true}, sb:{t:'Insomniac Records',sure:false}, bb:{t:'Art car',sure:true}},
+  sat:{ng:{t:'Factory 93',sure:true}, sb:{t:'Dreamstate',sure:false}, bb:{t:'Art car',sure:true}},
+  sun:{ng:{t:'Factory 93',sure:true}, sb:{t:'Basscon',sure:false}, bb:{t:'Art car',sure:true}},
+};
+/* Default genre for acts we have no verified info on, by day+stage. */
+const STAGE_GENRE = {
+  fri:{kf:'edm',cg:'bass',ng:'techno',sb:'house',bj:'techhouse',bb:'open'},
+  sat:{kf:'edm',cg:'techno',ng:'techno',sb:'trance',bj:'techhouse',bb:'open'},
+  sun:{kf:'edm',cg:'house',ng:'techno',sb:'hardstyle',bj:'techhouse',bb:'open'},
+};
+/* [artist, start, end] — 12-hour times, all PM except 12:xx = after midnight */
+const SCHED = {
+ fri:{
+  kf:[['Hanky','4:00','5:09'],['SABAI','5:09','6:09'],['Wujackers','6:09','7:09'],['Funk Tribu','7:09','8:09'],['Above & Beyond','8:09','9:24'],['Dom Dolla','9:24','10:54'],['Charlotte de Witte','11:00','12:30']],
+  cg:[['Nghtshift','3:30','5:05'],['Kamiko','5:05','6:10'],['Dennett','6:10','7:10'],['Basstripper','7:10','8:10'],['Peekaboo','8:10','9:10'],['Andy C','9:10','10:10'],['ATLiens','10:10','11:10'],['Leveltronics (Subtronics B2B Level Up)','11:15','12:30']],
+  ng:[['Ana Rova','3:30','5:15'],['Baggi','5:15','6:30'],['&friends','6:30','8:00'],['WhoMadeWho (Hybrid DJ Set)','8:00','9:30'],['CamelPhat','9:30','11:00'],['Vintage Culture','11:00','12:30']],
+  sb:[['Guide','3:30','5:00'],['Coop','5:00','6:00'],['Jackie Hollander','6:00','7:15'],['OMNOM','7:15','8:30'],['KREAM','8:30','9:45'],['Korolova','9:45','11:00'],['Odd Mob','11:00','12:30']],
+  bj:[['JWP.','3:30','5:15'],['Pnny Collective','5:15','6:30'],['PETERBLUE','6:30','8:00'],['Barbara Lago','8:00','9:30'],['Adiel B2B Annē','9:30','11:00'],['Noise Mafia B2B Afem Syko','11:00','12:30']],
+  bb:[['B-Set B2B Ex-Dee','4:00','5:15'],['Sean Fortune','5:15','6:30'],['BAZERX','6:30','7:30'],['HI3ND','7:30','8:30'],['Baiyia','8:30','9:30'],['l33','9:30','10:30'],['Siren (TH)','10:30','11:30'],['Tini Space','11:30','12:30']],
+ },
+ sat:{
+  kf:[['Am Not Joy','3:30','5:15'],['Kikie','5:15','6:30'],['Subtronics (Sunset Set)','6:30','7:30'],['Kaskade','7:35','8:39'],['James Hype','8:39','9:39'],['Mau P','9:44','11:04'],['Martin Garrix','11:12','12:32']],
+  cg:[['Jaidee','3:30','5:00'],['Kaku','5:00','6:15'],['Taiki Nulight','6:15','7:15'],['Space 92 x Popof Present: Turbulences','7:15','8:30'],['Kanine B2B Sota','8:30','9:45'],['Restricted','9:45','11:00'],['I Hate Models','11:00','12:30']],
+  ng:[['NOON','4:00','5:15'],['Nakadia','5:15','6:30'],['Supergloss','6:30','8:00'],['horsegiirL','8:00','9:30'],['VTSS','9:30','11:00'],['Afem Syko B2B Funk Tribu','11:00','12:30']],
+  sb:[['Thanac','3:30','5:00'],['Daxson','5:00','6:00'],['ALPHA 9','6:00','7:00'],['Giuseppe Ottaviani','7:00','8:00'],['Andrew Rayel','8:00','9:00'],['Paul van Dyk','9:00','10:00'],['Hannah Laing','10:00','11:15'],['MaRLo','11:15','12:30']],
+  bj:[['Ekanan','3:30','5:15'],['GUDFELLA','5:15','6:30'],['OMRI.','6:30','8:00'],['Alex Wann','8:00','9:30'],['Rafael','9:30','11:00'],['ChaseWest','11:00','12:30']],
+  bb:[['LEE:ON','4:00','5:10'],['NØ Sense','5:10','6:05'],['Certified','6:05','7:00'],['Xulalit','7:00','7:55'],['ELSSS','7:55','8:50'],['Fazad','8:50','9:45'],['Lisitsyn','9:45','10:40'],['Yann Lawyer','10:40','11:35'],['Sam Linden','11:35','12:30']],
+ },
+ sun:{
+  kf:[['Bravery','3:30','5:10'],['Juntaro','5:10','6:24'],['Carta','6:24','7:24'],['Miss Monique','7:24','8:24'],['Worship','8:24','9:39'],['Green Velvet B2B Steve Angello','9:39','11:09'],['DJ Snake','11:17','12:32']],
+  cg:[['SundaySundae','3:30','5:00'],['Osmosis Jones','5:00','6:15'],['RØZ','6:15','7:30'],['Hamdi','7:30','8:45'],['Sofi Tukker','8:45','10:00'],['Max Styler','10:00','11:15'],['Tiësto','11:15','12:30']],
+  ng:[['Mr. Sour B2B Sacha Muki','3:30','5:15'],['FIFI','5:15','6:30'],['Dean Turnley','6:30','8:00'],['Omar+','8:00','9:30'],['Loco Dice','9:30','11:00'],['Jamie Jones','11:00','12:30']],
+  sb:[['Sihk','3:30','5:15'],['Anderex','5:15','6:30'],['Coone','6:30','7:30'],['Showtek (Hardstyle Set)','7:30','8:30'],['Darren Styles','8:30','9:30'],['Sickmode','9:30','10:30'],['Da Tweekaz','10:30','11:30'],['Lil Texas','11:30','12:30']],
+  bj:[['Oxyboy','3:30','5:15'],['Genji','5:15','6:30'],['Bella Claxton B2B Kyle Starkey','6:30','8:00'],['Quest','8:00','9:30'],['Noise Mafia B2B Supergloss','9:30','10:30','uncertain'],['Clara Cuvé','11:00','12:30']],
+  bb:[['Sweetheatt','4:00','5:15'],['Nobiblack','5:15','6:30'],['Jojoh','6:30','7:30'],['Karlie','7:30','8:30'],['YAO','8:30','9:30'],['Thanawisut Yotmek','9:30','10:30'],['Anti Headliner','10:30','11:30'],['Brenda','11:30','12:30']],
+ }
+};
+
+/* Artist info. c = ISO country codes (one per act in a B2B where known),
+   thai: 'yes' confirmed / 'likely' (Thai name or local booking, not verified),
+   g = genres, t = tier 1 Headliner · 2 Major · 3 Notable · 4 Support/local.
+   Acts with no entry are shown as supporting acts with an unverified bio. */
+const A = {
+ 'Above & Beyond':{c:['GB'],g:['trance'],t:1,d:'London trio (Jono Grant, Tony McGuinness, Paavo Siljamäki) behind Anjunabeats/Anjunadeep. Euphoric trance anthems and their famous on-screen crowd messages.'},
+ 'Dom Dolla':{c:['AU'],g:['techhouse'],t:1,d:'Melbourne tech-house hitmaker ("San Frandisco", "Saving Up", "Rhyme Dust" with MK). Polished, bass-heavy peak-time house.'},
+ 'Charlotte de Witte':{c:['BE'],g:['techno'],t:1,d:'Belgian techno heavyweight and KNTXT label boss. Dark, driving, relentless warehouse techno. Closes the main stage on Friday.'},
+ 'SABAI':{c:['US'],g:['melodic','bass'],t:3,d:'US producer known for emotional melodic bass and future-bass drops.'},
+ 'Funk Tribu':{g:['hardtechno'],t:3,d:'Hard techno / hard groove act built for fast, high-energy rave sets. Also plays B2B with Afem Syko on Saturday.'},
+ 'Andy C':{c:['GB'],g:['dnb'],t:1,d:'"The Executioner". Drum & bass pioneer, RAM Records co-founder, famed for rapid multi-deck mixing.'},
+ 'ATLiens':{c:['US'],g:['bass'],t:2,d:'Masked "alien" duo of the bass scene: trap, dubstep and weird, heavy sound design.'},
+ 'Peekaboo':{c:['US'],g:['bass'],t:2,d:'New York dubstep producer known for minimal, wobbly, groove-first bass.'},
+ 'Dennett':{g:['bass'],t:3,d:'Bass music producer on the circuitGROUNDS bill.'},
+ 'Basstripper':{g:['bass'],t:3,d:'Bass/dubstep producer on the circuitGROUNDS bill.'},
+ 'Leveltronics (Subtronics B2B Level Up)':{c:['US','US'],g:['bass'],t:1,d:'Subtronics and Level Up go back-to-back as "Leveltronics": riddim, tearout and headbanger dubstep. Expect chaos.'},
+ '&friends':{c:['US'],g:['house'],t:2,d:'LA duo behind the &friends parties: feel-good, vocal-driven house.'},
+ 'WhoMadeWho (Hybrid DJ Set)':{c:['DK'],g:['melodic'],t:2,d:'Danish band turned electronic act (Innervisions). Hybrid set mixing DJing with live vocals/instruments. Emotive melodic house.'},
+ 'CamelPhat':{c:['GB'],g:['techhouse','melodic'],t:1,d:'Liverpool duo, Grammy-nominated for "Cola". Dark, melodic tech house and techno.'},
+ 'Vintage Culture':{c:['BR'],g:['house'],t:1,d:'Brazil\'s biggest house DJ. Emotive, vocal house and tech house ("Free", "Drinks On Me").'},
+ 'Baggi':{g:['house'],t:3,d:'House DJ/producer on the Factory 93 neonGARDEN bill.'},
+ 'Jackie Hollander':{c:['US'],g:['house'],t:3,d:'Rising US house DJ/producer with bouncy, groovy house.'},
+ 'OMNOM':{c:['US'],g:['house'],t:3,d:'Groove-heavy, playful house producer.'},
+ 'KREAM':{c:['NO'],g:['house'],t:2,d:'Norwegian brothers Daniel and Markus Slettebakken. Melodic, high-energy house.'},
+ 'Korolova':{c:['UA'],g:['melodic','techno'],t:2,d:'Ukrainian melodic techno DJ with a huge online following. Emotive, driving sets.'},
+ 'Odd Mob':{c:['AU'],g:['techhouse'],t:2,d:'Australian tech-house producer ("Left To Right", "Losing Control"). Pure party energy.'},
+ 'Barbara Lago':{c:['ES'],g:['techhouse','techno'],t:2,d:'Spanish DJ blending tech house and techno, regular at Hï Ibiza and Insomniac events.'},
+ 'Adiel B2B Annē':{c:['IT'],g:['techno'],t:2,d:'Adiel (Rome-born, Danza Tribale label) is known for deep, hypnotic techno; here back-to-back with Annē.'},
+ 'PETERBLUE':{g:['techhouse'],t:3,d:'Tech-house producer with rolling, groove-led cuts.'},
+ 'Noise Mafia B2B Afem Syko':{g:['hardtechno'],t:3,d:'Hard-techno back-to-back closing bionicJUNGLE on Friday.'},
+ 'Siren (TH)':{c:['TH'],thai:'yes',g:['open'],t:4,d:'Thai DJ (billed as "Siren (TH)") on the roaming BOOMBOX art car.'},
+
+ 'Subtronics (Sunset Set)':{c:['US'],g:['bass'],t:1,d:'Jesse Kardon\'s headbanger dubstep, played as a special SUNSET SET (sunset in Phuket is about 6:20 PM).'},
+ 'Kaskade':{c:['US'],g:['house'],t:1,d:'American house pioneer and long-time EDC staple. Euphoric progressive house.'},
+ 'James Hype':{c:['GB'],g:['house'],t:1,d:'UK house showman known for live mashups and quick-fire mixing ("Ferrari").'},
+ 'Mau P':{c:['NL'],g:['techhouse'],t:1,d:'Dutch tech-house breakout ("Drugs From Amsterdam", "Gimme That Bounce").'},
+ 'Martin Garrix':{c:['NL'],g:['edm'],t:1,d:'Dutch superstar ("Animals", "In the Name of Love"). Big-room/progressive mainstage spectacle. Closes Saturday.'},
+ 'Taiki Nulight':{c:['GB'],g:['bass','house'],t:3,d:'UK bass-house producer with chunky, UK-garage-flavoured grooves.'},
+ 'Space 92 x Popof Present: Turbulences':{c:['FR','FR'],g:['techno'],t:2,d:'French techno heavyweights Space 92 and Popof team up for their joint "Turbulences" show.'},
+ 'Kanine B2B Sota':{c:['GB'],g:['dnb'],t:3,d:'UK drum & bass producer Kanine goes back-to-back with Sota.'},
+ 'Restricted':{g:['dnb'],t:3,d:'Drum & bass act on the circuitGROUNDS bill.'},
+ 'I Hate Models':{c:['FR'],g:['hardtechno'],t:2,d:'French industrial / hard techno producer. Raw, emotional and very loud.'},
+ 'Jaidee':{c:['TH'],thai:'likely',g:['techno'],t:4,d:'Local opener for circuitGROUNDS. Thai-name billing; nationality not verified.'},
+ 'Nakadia':{c:['TH'],thai:'yes',g:['techno'],t:2,d:'Thai techno pioneer from Isan, now Berlin-based. One of Asia\'s most respected techno DJs. Don\'t miss the home-country set.'},
+ 'horsegiirL':{c:['DE'],g:['techno'],t:2,d:'Berlin\'s horse-masked DJ/producer. Cheeky, fast hard-groove techno ("My Barn My Rules").'},
+ 'VTSS':{c:['PL'],g:['techno','hardtechno'],t:2,d:'Polish DJ/producer playing fast, eclectic techno mixing hard groove, EBM and trance.'},
+ 'Afem Syko B2B Funk Tribu':{g:['hardtechno'],t:3,d:'Hard-techno back-to-back closing neonGARDEN on Saturday.'},
+ 'Supergloss':{g:['techno'],t:3,d:'Techno act on the Factory 93 bill. Also plays B2B with Noise Mafia on Sunday.'},
+ 'Thanac':{c:['TH'],thai:'likely',g:['trance'],t:4,d:'Opens the stereoBLOOM trance day. Thai-name billing; nationality not verified.'},
+ 'Daxson':{c:['GB'],g:['trance'],t:3,d:'UK tech/uplifting trance producer and Dreamstate regular.'},
+ 'ALPHA 9':{c:['RU'],g:['trance'],t:2,d:'Trance alias of Arty. Euphoric, melodic trance on Anjunabeats.'},
+ 'Giuseppe Ottaviani':{c:['IT'],g:['trance'],t:2,d:'Italian trance veteran known for his live sets and tech/uplifting trance.'},
+ 'Andrew Rayel':{c:['MD'],g:['trance'],t:2,d:'Moldovan uplifting-trance producer with classical-influenced epics.'},
+ 'Paul van Dyk':{c:['DE'],g:['trance'],t:1,d:'German trance legend ("For An Angel"). One of the founding fathers of trance.'},
+ 'Hannah Laing':{c:['GB'],g:['techno','house'],t:2,d:'Scottish DJ known for fast, euphoric, bouncy hard-house/techno.'},
+ 'MaRLo':{c:['AU'],g:['trance'],t:2,d:'Australian trance DJ with tough tech/uplifting trance. Dreamstate favourite.'},
+ 'Ekanan':{c:['TH'],thai:'likely',g:['techhouse'],t:4,d:'Opens bionicJUNGLE on Saturday. Thai-name billing; nationality not verified.'},
+ 'Alex Wann':{c:['IT'],g:['techhouse'],t:2,d:'Italian tech-house producer with rolling, bass-heavy grooves.'},
+ 'ChaseWest':{g:['techhouse'],t:2,d:'Tech-house duo with punchy, chart-friendly grooves. Closes bionicJUNGLE Saturday.'},
+ 'GUDFELLA':{g:['techhouse'],t:3,d:'House/tech-house producer on the bionicJUNGLE bill.'},
+
+ 'Carta':{c:['CN'],g:['edm'],t:3,d:'China\'s best-known EDM DJ. Festival big-room and progressive.'},
+ 'Miss Monique':{c:['UA'],g:['melodic'],t:2,d:'Ukrainian melodic/progressive house and techno DJ, Siona Records boss. Famous for her streamed sets.'},
+ 'Worship':{c:['GB'],g:['dnb'],t:1,d:'Supergroup of Sub Focus, Dimension, 1991 and Culture Shock. Massive drum & bass on the main stage.'},
+ 'Green Velvet B2B Steve Angello':{c:['US','SE'],g:['techhouse','house'],t:1,d:'Chicago house icon Green Velvet ("La La Land") meets Swedish House Mafia\'s Steve Angello. A rare back-to-back.'},
+ 'DJ Snake':{c:['FR'],g:['edm','bass'],t:1,d:'French superstar ("Turn Down for What", "Lean On", "Taki Taki"). Trap, bass and global crossover. Closes the festival.'},
+ 'Osmosis Jones':{g:['house','bass'],t:3,d:'Bass-house producer on the circuitGROUNDS bill.'},
+ 'Hamdi':{c:['GB'],g:['bass'],t:2,d:'UK bass producer behind the viral "Skanka". Dubstep and UK-bass energy.'},
+ 'Sofi Tukker':{c:['US'],g:['house'],t:1,d:'Grammy-nominated duo ("Best Friend", "Drinkee"). Joyful, live-energy house.'},
+ 'Max Styler':{c:['US'],g:['house','techhouse'],t:2,d:'LA house producer with hooky, groovy tech house.'},
+ 'Tiësto':{c:['NL'],g:['edm'],t:1,d:'Dutch legend, from "Adagio for Strings" to "The Business". Peak-time anthems.'},
+ 'Loco Dice':{c:['DE'],g:['techhouse'],t:2,d:'German-Tunisian tech house / minimal veteran and Desolat label founder.'},
+ 'Jamie Jones':{c:['GB'],g:['techhouse'],t:1,d:'Welsh house icon, Hot Creations and Paradise founder. Groovy, sexy tech house.'},
+ 'Omar+':{g:['house'],t:3,d:'House act on the Factory 93 neonGARDEN bill.'},
+ 'Anderex':{g:['hardstyle'],t:3,d:'Hardstyle producer on the Basscon-flavoured Sunday stereoBLOOM bill.'},
+ 'Coone':{c:['BE'],g:['hardstyle'],t:2,d:'Belgian hardstyle mainstay. Euphoric, crowd-hyping hardstyle.'},
+ 'Showtek (Hardstyle Set)':{c:['NL'],g:['hardstyle'],t:2,d:'Dutch brothers who helped shape hardstyle before their EDM fame ("Booyah"). This is a special back-to-their-roots HARDSTYLE SET.'},
+ 'Darren Styles':{c:['GB'],g:['hardstyle'],t:2,d:'UK hardcore/hardstyle legend with happy-hardcore roots.'},
+ 'Sickmode':{c:['IT'],g:['hardstyle'],t:2,d:'Italian raw hardstyle / uptempo. High intensity.'},
+ 'Da Tweekaz':{c:['NO'],g:['hardstyle'],t:2,d:'Norwegian duo of feel-good, euphoric hardstyle and party bootlegs.'},
+ 'Lil Texas':{c:['US'],g:['hardstyle'],t:2,d:'Texan hardcore speed demon. 200 BPM chaos to close stereoBLOOM.'},
+ 'Bella Claxton B2B Kyle Starkey':{g:['techhouse'],t:3,d:'House/tech-house back-to-back on bionicJUNGLE.'},
+ 'Noise Mafia B2B Supergloss':{g:['hardtechno'],t:3,d:'Hard-techno back-to-back. The end time was cut off in the source graphic (estimated 10:30 PM).'},
+ 'Clara Cuvé':{c:['DE'],g:['hardtechno'],t:2,d:'German hard techno DJ. Fast, trance-tinged and relentless. Closes bionicJUNGLE Sunday.'},
+ 'Thanawisut Yotmek':{c:['TH'],thai:'likely',g:['open'],t:4,d:'On the roaming BOOMBOX art car. Thai-name billing; nationality not verified.'},
+};
+
+/* Verified artist data (Dec 2026 research: Insomniac artist pages, Resident Advisor, UKF, festival
+   press). Overrides the entries above. src = where origin/genre was confirmed. */
+const A2 = {
+ 'SABAI':{c:['CA'],g:['bass','house'],t:3,d:'Canadian producer blending future bass, house, R&B and pop. Came up on Monstercat; debut album "North Star" on his own IKIGAI label.',src:'Insomniac'},
+ 'Funk Tribu':{c:['CO'],g:['hardtechno'],t:3,d:'Colombian, Germany-based hard techno / hard groove DJ (Eduardo Montañez). A fixture of Berlin, Amsterdam and Glasgow club nights.',src:'Resident Advisor, El Tiempo'},
+ 'Dennett':{c:['US'],g:['bass'],t:3,d:'US dubstep producer (Orange County, now Tucson). Darker, experimental, low-slung riddim grooves ("Riddim Whistle").',src:'Insomniac'},
+ 'Basstripper':{c:['BE'],g:['dnb'],t:3,d:'Belgian jump-up drum & bass producer. Breakout hit "In The City" with the DnB Allstars crew (~13M Spotify plays).',src:'UKF'},
+ 'Ana Rova':{g:['house'],t:4,d:'House DJ/producer (origin not listed by Insomniac).',src:'Insomniac'},
+ 'Baggi':{c:['NL'],g:['house','techhouse'],t:3,d:'Dutch DJ/producer of groove-driven house on Defected and Toolroom; has worked with Roger Sanchez and Rene Amesz.',src:'Insomniac'},
+ 'Coop':{c:['US'],g:['house'],t:4,d:'LA DJ/producer Cooper Saver: Far Away parties, a Dublab radio show and DFA remixes. Disco-leaning house.',src:'Insomniac'},
+ 'Pnny Collective':{c:['ID'],g:['house'],t:4,d:'Bali-based DJ collective (Gilang, Dubwill, Alex Verdacchi and crew) known for disco, house and hip-hop nights.',src:'The Beat Bali'},
+ 'PETERBLUE':{c:['CO'],g:['techno','house'],t:3,d:'Bogotá-born, Barcelona-based. Latin club techno fusing merengue, reggaeton and dembow ("Discoteca Amerikana"). Has played Hï Ibiza and Fusion.',src:'Insomniac'},
+ 'Adiel B2B Annē':{c:['IT','GR'],g:['techno'],t:2,d:'Adiel (Rome-born, Danza Tribale) brings deep, hypnotic techno; Greek DJ Annē adds Detroit and 90s hard-groove techno (Soma, Mutual Rytm).',src:'Insomniac'},
+ 'Noise Mafia B2B Afem Syko':{c:['CO','DE'],g:['hardtechno'],t:3,d:'Colombian hard-groove act Noise Mafia with Berlin-based Afem Syko, who mixes techno with drum & bass and trance.',src:'Insomniac'},
+ 'B-Set B2B Ex-Dee':{c:['TH','TH'],thai:'yes',g:['open'],t:4,d:'Thai DJs opening the art car. B-Set plays R&B and hip-hop; Ex-Dee open-format electronic.',src:'Insomniac'},
+ 'Sean Fortune':{c:['TH'],thai:'yes',g:['dnb'],t:4,d:'Thai drum & bass DJ/producer.',src:'Insomniac'},
+ 'BAZERX':{c:['TH'],thai:'yes',g:['bass','hardtechno'],t:4,d:'Thai DJ/producer: bass house, hard techno and trap.',src:'Insomniac'},
+ 'HI3ND':{c:['TH'],thai:'yes',g:['edm','trance'],t:4,d:'Thai DJ/producer playing big room and trance.',src:'Insomniac'},
+ 'Baiyia':{c:['CN'],g:['hardtechno','hardstyle'],t:4,d:'Chinese DJ/producer: hard techno, hardstyle and trance.',src:'Insomniac'},
+ 'l33':{c:['TH'],thai:'yes',g:['bass','house'],t:4,d:'Thai bass-house DJ/producer.',src:'Insomniac'},
+ 'Siren (TH)':{c:['TH'],thai:'yes',g:['open'],t:4,d:'Thai DJ on the roaming BOOMBOX art car.',src:'Insomniac'},
+ 'Tini Space':{c:['VN'],g:['melodic','techno'],t:4,d:'Vietnamese melodic techno DJ/producer closing the art car on Friday.',src:'Insomniac'},
+ 'Kikie':{c:['TH'],thai:'yes',g:['edm'],t:4,d:'Rising Thai DJ known for energetic sets: 1st runner-up, Mixing Style of the Year 2024, and "Next Diva of the Year" 2023.',src:'Insomniac'},
+ 'Kaku':{c:['JP'],g:['edm'],t:3,d:'Tokyo-born, San Francisco-raised, Taipei-based DJ/producer (Jon Kaku). High-energy multi-genre sets; has played Tomorrowland. Runs BSMNT LABS.',src:'Insomniac'},
+ 'Kanine B2B Sota':{c:['GB','GB'],g:['dnb'],t:3,d:'London drum & bass talent Kanine goes back-to-back with Sota, a UK DNBA award winner with a sold-out UK tour.',src:'Insomniac'},
+ 'Restricted':{c:['AU'],g:['hardtechno','hardstyle'],t:2,d:'Adelaide-raised hard dance producer fusing psytrance, rawstyle, industrial and hardcore. Over half a billion streams; runs REVIVE Records.',src:'Insomniac'},
+ 'Supergloss':{c:['DE'],g:['techno'],t:3,d:'Berlin-based producer of playful, danceable 90s/00s-inspired techno with acid and trance. Classical piano and hyperpop roots.',src:'Insomniac'},
+ 'GUDFELLA':{c:['US'],g:['house'],t:3,d:'San Diego house DJ/producer Kyle Domingo (Philippines-born). Influenced by Madeon and Mura Masa.',src:'Insomniac'},
+ 'OMRI.':{c:['IL'],g:['techhouse','melodic'],t:3,d:'Tel Aviv DJ/producer Omri Gueta. Deep, trippy house; co-runs "More than friends" at Drama Klub.',src:'Insomniac'},
+ 'Rafael':{c:['IL'],g:['techhouse'],t:3,d:'Israeli tech-house producer known for a widely played remix of "My City\'s On Fire". Solo project since 2019.',src:'Insomniac'},
+ 'ChaseWest':{c:['US'],g:['house','techhouse'],t:2,d:'US house act with punchy, chart-friendly grooves. Closes bionicJUNGLE Saturday.',src:'Insomniac'},
+ 'Alex Wann':{g:['house','melodic'],t:2,d:'Paris-based deep house producer. "Milkshake" blew up after Keinemusik played it at Brooklyn Mirage.',src:'Insomniac'},
+ 'LEE:ON':{c:['TW'],g:['open'],t:4,d:'Taiwanese DJ/producer opening the art car on Saturday.',src:'Insomniac'},
+ 'NØ Sense':{c:['TH'],thai:'yes',g:['dnb','bass'],t:4,d:'Thai DJ/producer: drum & bass, dubstep and trap.',src:'Insomniac'},
+ 'Certified':{c:['TH'],thai:'yes',g:['open'],t:4,d:'Thai DJ/producer on the BOOMBOX art car.',src:'Insomniac'},
+ 'Xulalit':{c:['TH'],thai:'yes',g:['dnb','bass'],t:4,d:'Thai DJ/producer mixing drum & bass, dubstep, garage and hip-hop.',src:'Insomniac'},
+ 'ELSSS':{c:['HK'],g:['hardtechno'],t:4,d:'Hong Kong hard techno DJ/producer.',src:'Insomniac'},
+ 'Fazad':{c:['HK'],g:['open'],t:4,d:'Hong Kong electronic DJ/producer.',src:'Insomniac'},
+ 'Lisitsyn':{c:['TH'],thai:'yes',g:['melodic','house'],t:4,d:'Thailand-based DJ/producer of deep house and melodic techno.',src:'Insomniac'},
+ 'Yann Lawyer':{c:['TH'],thai:'yes',g:['open'],t:4,d:'Thai electronic DJ/producer.',src:'Insomniac'},
+ 'Sam Linden':{c:['TH'],thai:'yes',g:['house','techhouse'],t:4,d:'Thai house / tech-house DJ/producer closing the art car on Saturday.',src:'Insomniac'},
+ 'Carta':{c:['CN'],g:['house','edm'],t:3,d:'China\'s pioneer festival DJ and the first Chinese DJ in DJ Mag\'s Top 100. Has played Tomorrowland and Ultra.',src:'Insomniac'},
+ 'Osmosis Jones':{c:['AU'],g:['house'],t:3,d:'Melbourne DJ/producer leading Australia\'s UK garage revival (ec2a, No Instruction, OG Amsterdam); runs INTHEHOUSE Records.',src:'Insomniac'},
+ 'RØZ':{c:['MX'],g:['house','techhouse'],t:3,d:'Mexican house duo (Manolo Cabrera, Hugo Lara) with 1.4M monthly listeners; has opened for deadmau5 and John Summit.',src:'Insomniac'},
+ 'Mr. Sour B2B Sacha Muki':{c:['TH','FR'],thai:'yes',g:['house','techno'],t:4,d:'Thai DJ Mr. Sour (deep house to techno) goes back-to-back with Cannes-born, ex-London Sacha Muki and his analog-leaning electronics.',src:'Insomniac'},
+ 'FIFI':{c:['US'],g:['house'],t:3,d:'LA DJ/producer Sophia Ziskin. Chunky house mixed with reggaeton, afrobeats and pop, shaped by French-Algerian roots.',src:'Insomniac'},
+ 'Dean Turnley':{c:['AU'],g:['house'],t:3,d:'Melbourne house DJ, co-founder of Sundancer. Detroit- and Chicago-rooted deep house; Beyond the Valley, Strawberry Fields.',src:'Insomniac'},
+ 'Omar+':{c:['GB'],g:['house'],t:3,d:'UK house DJ/producer on the Factory 93 bill.',src:'Insomniac'},
+ 'Sihk':{c:['ID'],g:['hardstyle'],t:3,d:'Indonesia\'s Rising DJ of the Year; releases on Dutch Master Works, Insomniac\'s Basscon label and mau5trap.',src:'Insomniac'},
+ 'Anderex':{c:['AU'],g:['hardstyle'],t:3,d:'Australian hardstyle DJ/producer on the Basscon Sunday bill.',src:'Insomniac'},
+ 'Bella Claxton B2B Kyle Starkey':{c:['AU','GB'],g:['house'],t:3,d:'Australian house DJ Bella Claxton with UK producer Kyle Starkey (house, progressive, trance-tinged).',src:'Insomniac'},
+ 'Quest':{c:['IT'],g:['house','techno'],t:3,d:'Italian house and techno DJ/producer (also on Time Warp LA).',src:'Insomniac'},
+ 'Noise Mafia B2B Supergloss':{c:['CO','DE'],g:['hardtechno','techno'],t:3,d:'Colombian hard-groove act Noise Mafia with Berlin\'s Supergloss. The end time was cut off in the source graphic (estimated 10:30 PM).',src:'Insomniac'},
+ 'Afem Syko B2B Funk Tribu':{c:['DE','CO'],g:['hardtechno'],t:3,d:'Berlin\'s Afem Syko and Colombian hard-techno DJ Funk Tribu close neonGARDEN on Saturday.',src:'Insomniac, Resident Advisor'},
+ 'Clara Cuvé':{c:['DE'],g:['hardtechno'],t:2,d:'Munich-born, Berlin-based techno DJ blending breakbeat, jungle and hardcore; former Rote Sonne resident.',src:'Insomniac'},
+ 'Sweetheatt':{c:['TH'],thai:'yes',g:['open'],t:4,d:'Thai DJ/producer playing disco, dubstep, house and techno.',src:'Insomniac'},
+ 'Nobiblack':{c:['TH'],thai:'yes',g:['bass'],t:4,d:'Thai bass / trap DJ/producer.',src:'Insomniac'},
+ 'Jojoh':{c:['TH'],thai:'yes',g:['dnb'],t:4,d:'Thai drum & bass DJ/producer.',src:'Insomniac'},
+ 'Karlie':{c:['HK'],g:['house','trance'],t:4,d:'Hong Kong DJ/producer: house, techno and trance.',src:'Insomniac'},
+ 'YAO':{g:['house','techhouse'],t:4,d:'Garage, house and tech-house DJ/producer (origin not listed).',src:'Insomniac'},
+ 'Thanawisut Yotmek':{c:['TH'],thai:'yes',g:['bass'],t:4,d:'Thai future bass / trap DJ/producer on the art car.',src:'Insomniac'},
+ 'Anti Headliner':{c:['VN'],g:['hardtechno'],t:4,d:'Vietnamese hard dance / hard techno DJ/producer.',src:'Insomniac'},
+ 'Brenda':{c:['TH'],thai:'yes',g:['hardtechno','melodic'],t:4,d:'Thai DJ/producer of hard and melodic techno, closing the art car on Sunday.',src:'Insomniac'},
+ 'Peekaboo':{c:['US'],g:['bass'],t:2,d:'Matthew Lucas: groove-first dubstep. Debut album "Eyes Wide Open" and a sold-out 2024 headline tour.',src:'Insomniac'},
+ 'Hamdi':{c:['GB'],g:['bass'],t:2,d:'UK producer blending dubstep, UKG and grime. "Skanka" is a DJ Mag "modern classic"; backed by Skrillex and Zeds Dead.',src:'Insomniac'},
+ 'Sickmode':{c:['IT'],g:['hardstyle'],t:2,d:'Self-taught Italian hardstyle producer (ex-Malice): "Klaplongen", "TOO HOT".',src:'Insomniac'},
+ 'Taiki Nulight':{c:['GB'],g:['bass','house'],t:3,d:'UK bass-house producer blending UK dancefloor styles into his own sound.',src:'Insomniac'},
+ 'Jackie Hollander':{c:['US'],g:['house'],t:3,d:'US house DJ/producer with bouncy, groovy house.',src:'Insomniac'},
+ 'OMNOM':{c:['US'],g:['house'],t:3,d:'LA-born, bass-heavy house ("Fo Free"); worked with Dom Dolla and John Summit; a #1 Beatport hit with Odd Mob.',src:'Insomniac'},
+ 'Max Styler':{c:['US'],g:['house','techhouse'],t:2,d:'California-born house producer with 10+ years of releases; runs the Nu Moda label.',src:'Insomniac'},
+ 'Daxson':{c:['GB'],g:['trance'],t:3,d:'UK trance producer Dan Dobson, championed by Markus Schulz; debut album "Face the Future".',src:'Insomniac'},
+ 'MaRLo':{c:['AU'],g:['trance'],t:2,d:'Dutch-born, Australia-raised trance DJ, ranked Australia\'s #1 DJ; runs Altitude events and the Reaching Altitude label (Armada).',src:'Insomniac'},
+ 'Thanac':{c:['TH'],thai:'likely',g:['trance'],t:4,d:'Trance producer (140–160 BPM mainstage trance) opening stereoBLOOM. Thai-name billing; nationality not verified.',src:'Mixgraph'},
+ 'Ekanan':{c:['TH'],thai:'likely',g:['melodic','house'],t:4,d:'Melodic house DJ and Café del Mar Phuket regular. Local booking; nationality not verified.',src:'Café del Mar Phuket, festiplannr'},
+ 'Juntaro':{g:['techhouse'],t:4,d:'Tech-house producer with synth-driven, hypnotic grooves (origin not found).',src:'Mixgraph'},
+ 'Wujackers':{c:['TH','NL'],thai:'yes',g:['edm'],t:3,d:'WUJACKERS: Thai producer WUKONG and Dutch duo Bassjackers as one act. Big-room EDM with Thai flavour ("Rave Baby", "Blow Your Whistle").',src:'Spotify credits'},
+};
+for(const k in A2){ A[k]=Object.assign({},A[k]||{},A2[k],{v:1}); if(!A2[k].thai) delete A[k].thai; if(!A2[k].c) A[k].c=undefined; }
+
+const GENRES = {
+  edm:{n:'Big room / EDM',c:'#ff5fd2'}, house:{n:'House',c:'#ffd23f'}, techhouse:{n:'Tech house',c:'#ffa24a'},
+  melodic:{n:'Melodic',c:'#c69bff'}, techno:{n:'Techno',c:'#9ea7ff'}, hardtechno:{n:'Hard techno',c:'#ff6b6b'},
+  trance:{n:'Trance',c:'#41e4ff'}, bass:{n:'Bass / dubstep',c:'#59f29a'}, dnb:{n:'Drum & bass',c:'#38b6ff'},
+  hardstyle:{n:'Hardstyle',c:'#ff3b3b'}, open:{n:'Open format',c:'#d0d0d0'}
+};
+const TIERS = {1:'Headliner',2:'Major',3:'Notable',4:'Support / local'};
+
+/* Specials shown with icons. */
+const SPECIAL_ICONS = {
+  fireworks:{i:'🎆', n:'Fireworks / pyro expected', unconfirmed:true},
+  sunset:{i:'🌅', n:'Sunset set'},
+  b2b:{i:'🤝', n:'Back-to-back (B2B) set'},
+  format:{i:'🎛️', n:'Special format (hybrid, hardstyle or collab show)'},
+  closer:{i:'🏁', n:'Stage closer'},
+  uncertain:{i:'❓', n:'Time partly unreadable in source'},
+};
+
+/* Default estimated walking minutes between stages (no official map with
+   distances is published — edit these in Settings once you see the site). */
+const WALK_DEFAULT = {
+  'kf-cg':6,'kf-ng':7,'kf-sb':6,'kf-bj':8,'kf-bb':5,
+  'cg-ng':8,'cg-sb':9,'cg-bj':10,'cg-bb':6,
+  'ng-sb':7,'ng-bj':6,'ng-bb':6,
+  'sb-bj':8,'sb-bb':6,'bj-bb':6,
+};
+
+/* ====================================================================== */
+const COUNTRY_NAMES={CA:'Canada',CO:'Colombia',GR:'Greece',ID:'Indonesia',IL:'Israel',JP:'Japan',TW:'Taiwan',HK:'Hong Kong',VN:'Vietnam',MX:'Mexico',GB:'United Kingdom',AU:'Australia',BE:'Belgium',US:'United States',DK:'Denmark',BR:'Brazil',NO:'Norway',UA:'Ukraine',ES:'Spain',IT:'Italy',TH:'Thailand',NL:'Netherlands',FR:'France',DE:'Germany',PL:'Poland',RU:'Russia',MD:'Moldova',CN:'China',SE:'Sweden'};
+const flagEmoji = cc => cc.replace(/./g, ch => String.fromCodePoint(127397 + ch.charCodeAt(0)));
+const toMin = s => { let [h,m]=s.split(':').map(Number); if(h===12) h=24; else h+=12; return h*60+m; };
+const fmt = m => { let h=Math.floor(m/60)%24, mm=m%60; const ap=h>=12?'PM':'AM'; let hh=h%12||12; return hh+':'+String(mm).padStart(2,'0')+' '+ap; };
+const fmtS = m => { let h=Math.floor(m/60)%24, mm=m%60; let hh=h%12||12; return hh+':'+String(mm).padStart(2,'0'); };
+const esc = s => String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const stageById = id => STAGES.find(s=>s.id===id);
+
+/* Build flat set list */
+const SETS=[];
+for(const d of DAYS){ for(const st of STAGES){
+  const arr=SCHED[d.id][st.id]; arr.forEach((r,i)=>{
+    const [name,s,e,flag]=r; const info=A[name]||{};
+    const set={id:d.id+'-'+st.id+'-'+i, day:d.id, stage:st.id, name, s:toMin(s), e:toMin(e),
+      c:info.c||[], thai:info.thai||null, g:info.g||[STAGE_GENRE[d.id][st.id]], gInferred:!info.g,
+      t:info.t||4, d:info.d||null, sp:[]};
+    if(/B2B|x Popof/i.test(name)) set.sp.push('b2b');
+    if(/Sunset/i.test(name)) set.sp.push('sunset');
+    if(/Hybrid|Hardstyle Set|Present:/i.test(name)) set.sp.push('format');
+    if(i===arr.length-1){ set.sp.push('closer'); if(st.id==='kf') set.sp.push('fireworks'); }
+    if(flag==='uncertain') set.sp.push('uncertain');
+    SETS.push(set);
+  });
+}}
+const T0=toMin('3:30'), T1=toMin('12:35'); // grid range 3:30 PM – 12:35 AM
+const SUNSET=18*60+20; // ~6:20 PM Phuket, mid-December
+
+/* ---------------- state & persistence ---------------- */
+const APP_VERSION='__APP_VERSION__'; // stamped by the publish workflow
+const APP_VER_LABEL=APP_VERSION.startsWith('__')?'dev':APP_VERSION;
+const LS='edcth26-v1';
+const DEF={day:'fri',view:'grid',dev:'auto',groupby:'stage',q:'',stages:[],genres:[],tiers:[],quick:[],disp:['desc'],favs:[],routes:[],cur:null,cmp:[],pview:'detail',layout:'rows',zoom:1,tap:'route',rlpos:'top',show:[],defR:null,defaultsV:0,walk:{},crowd:1.3,saved:0};
+const ROUTE_COLORS=['#ff4fa3','#3ee08f','#38b6ff','#ffb020','#b77bff','#ff6b6b','#41e4ff','#d7ff4a'];
+let S=Object.assign({},DEF);
+function loadState(){
+  let emb={}, loc={};
+  try{ emb=JSON.parse(document.getElementById('saved-state').textContent||'{}'); }catch(e){}
+  try{ loc=JSON.parse(localStorage.getItem(LS)||'{}'); }catch(e){}
+  const pick=(loc.saved||0)>=(emb.saved||0)?loc:emb;
+  S=Object.assign({},DEF,JSON.parse(JSON.stringify(pick)));
+  if(!Array.isArray(S.routes)||!S.routes.length){ // first run, or migrate v1 (favs were the route)
+    S.routes=[{id:'r'+Date.now().toString(36),name:'Me',color:ROUTE_COLORS[0],sets:[...(pick.routes?[]:S.favs)]}];
+  }
+  if((S.defaultsV||0)<2){ seedDefaultRoutes(); S.defaultsV=2; }
+  if(!S.routes.find(r=>r.id===S.cur)) S.cur=S.routes[0].id;
+  if(!S.routes.find(r=>r.id===S.defR)) S.defR=S.routes[0].id;
+  S.show=(S.show||[]).filter(id=>S.routes.some(r=>r.id===id));
+  S.cmp=(S.cmp||[]).filter(id=>S.routes.some(r=>r.id===id));
+  if(!S.cmp.length) S.cmp=S.routes.slice(0,4).map(r=>r.id);
+}
+const curRoute=()=>S.routes.find(r=>r.id===S.cur)||S.routes[0];
+const defRoute=()=>S.routes.find(r=>r.id===S.defR)||S.routes[0];
+const shownRoutes=()=>S.show&&S.show.length?S.routes.filter(r=>S.show.includes(r.id)):S.routes;
+/* Curated starter routes: hop smaller stages early (short walks), settle on the big
+   stages for the late headliners, and grab the specials (sunset set, hardstyle set,
+   hybrid set, fireworks closers). Parallel picks = a fork: choose on the night. */
+const DEFAULT_ROUTES=[
+ {name:'BassHead',color:'#59f29a',picks:{
+   fri:['Nghtshift','SABAI','Dennett','Basstripper','Peekaboo','Andy C','ATLiens','Leveltronics (Subtronics B2B Level Up)','Charlotte de Witte'],
+   sat:['LEE:ON','Kaku','Subtronics (Sunset Set)','Space 92 x Popof Present: Turbulences','Kanine B2B Sota','Restricted','I Hate Models','Martin Garrix'],
+   sun:['Sihk','Osmosis Jones','Coone','Showtek (Hardstyle Set)','Worship','Sickmode','Da Tweekaz','Lil Texas','DJ Snake']}},
+ {name:'HouseWhore',color:'#ffb020',picks:{
+   fri:['Guide','Pnny Collective','&friends','WhoMadeWho (Hybrid DJ Set)','Dom Dolla','Vintage Culture','Charlotte de Witte'],
+   sat:['Ekanan','Nakadia','OMRI.','Kaskade','James Hype','Mau P','Martin Garrix','ChaseWest'],
+   sun:['Mr. Sour B2B Sacha Muki','Genji','RØZ','Miss Monique','Sofi Tukker','Green Velvet B2B Steve Angello','Jamie Jones','Tiësto']}},
+];
+function seedDefaultRoutes(){
+  // drop an untouched empty starter route
+  S.routes=S.routes.filter(r=>!(r.name==='Me'&&!r.sets.length));
+  const made=DEFAULT_ROUTES.filter(d=>!S.routes.some(r=>r.name===d.name)).map(d=>({id:'d_'+d.name.toLowerCase(),name:d.name,color:d.color,
+    sets:Object.entries(d.picks).flatMap(([day,names])=>names.map(n=>{const x=SETS.find(z=>z.day===day&&z.name===n); if(!x) console.warn('missing',n); return x&&x.id;}).filter(Boolean))}));
+  S.routes=[...made,...S.routes];
+  if(made.length){ S.cur=made[0].id; S.defR=made[0].id; }
+  S.cmp=S.routes.slice(0,4).map(r=>r.id);
+}
+const routesWith=id=>S.routes.filter(r=>r.sets.includes(id));
+const inRoute=(r,id)=>r.sets.includes(id);
+function newRoute(name){ const used=S.routes.map(r=>r.color); const color=ROUTE_COLORS.find(c=>!used.includes(c))||ROUTE_COLORS[S.routes.length%ROUTE_COLORS.length];
+  const r={id:'r'+Date.now().toString(36)+Math.floor(Math.random()*999),name:name||('Route '+(S.routes.length+1)),color,sets:[]}; S.routes.push(r); if(!S.cmp.includes(r.id)) S.cmp.push(r.id); return r; }
+const routeDots = id => routesWith(id).map(r=>`<i class="rdot" style="background:${r.color}" title="${esc(r.name)}"></i>`).join('');
+function save(){ S.saved=Date.now(); try{localStorage.setItem(LS,JSON.stringify(S));}catch(e){} }
+// keep a pristine copy of the page source for "Save copy"
+const PRISTINE='<!DOCTYPE html>\n'+document.documentElement.outerHTML;
+loadState();
+
+/* ---------------- device modes ---------------- */
+function applyDevice(){
+  let m=S.dev;
+  if(m==='auto'){ const w=window.innerWidth, h=window.innerHeight;
+    m = w<600 ? 'cover' : (w<1150 ? (w>h*1.15?'mainland':'main') : 'desktop'); }
+  document.body.classList.remove('dev-cover','dev-main','dev-mainland','dev-desktop');
+  document.body.classList.add('dev-'+m);
+  document.body.dataset.mode=m;
+  document.body.classList.toggle('big',S.disp.includes('big'));
+  document.body.classList.toggle('showdesc',S.disp.includes('desc'));
+}
+window.addEventListener('resize',()=>{ clearTimeout(window._rz); window._rz=setTimeout(()=>{ render(); },120); });
+
+/* ---------------- filtering ---------------- */
+function matches(x){
+  if(S.q && !x.name.toLowerCase().includes(S.q.toLowerCase())) return false;
+  if(S.genres.length && !x.g.some(g=>S.genres.includes(g))) return false;
+  if(S.tiers.length && !S.tiers.includes(String(x.t))) return false;
+  if(S.quick.includes('thai') && !x.thai) return false;
+  if(S.quick.includes('fav') && !S.favs.includes(x.id)) return false;
+  if(S.quick.includes('route') && !routesWith(x.id).length) return false;
+  if(S.quick.includes('special') && !x.sp.some(p=>p!=='closer'&&p!=='roam')) return false;
+  if(S.quick.includes('known') && !x.d) return false;
+  return true;
+}
+const stageVisible = id => !S.stages.length || S.stages.includes(id);
+const daysShown = () => S.day==='all'?DAYS:DAYS.filter(d=>d.id===S.day);
+function activeFilterCount(){ return (S.q?1:0)+S.stages.length+S.genres.length+S.tiers.length+S.quick.length; }
+
+/* ---------------- render helpers ---------------- */
+function flagsHTML(x,compact){
+  if(x.thai){ const cls=x.thai==='likely'?' likely':''; return `<span class="thaiflag${cls}" title="${x.thai==='likely'?'Likely Thai (not verified)':'Thai artist'}">🇹🇭${compact?'':' ไทย'}</span>`; }
+  if(!x.c.length) return compact?'':`<span class="unk" title="Nationality not verified">🌐</span>`;
+  return [...new Set(x.c)].map(c=>`<span class="flag" title="${COUNTRY_NAMES[c]||c}">${flagEmoji(c)}</span>`).join('');
+}
+const iconsHTML = x => x.sp.filter(p=>p!=='closer').map(p=>`<span title="${SPECIAL_ICONS[p].n}">${SPECIAL_ICONS[p].i}</span>`).join('');
+const tierHTML = t => `<span class="tier" title="${TIERS[t]}">${'★'.repeat(5-t)}</span>`;
+function bkkNow(){ const d=new Date(Date.now()+7*3600e3); let day=d.toISOString().slice(0,10); let m=d.getUTCHours()*60+d.getUTCMinutes();
+  if(m<12*60){ const p=new Date(Date.now()+7*3600e3-86400e3); day=p.toISOString().slice(0,10); m+=1440; }
+  const fd=DAYS.find(x=>x.date===day); return fd?{day:fd.id,m}:null; }
+
+/* ---------------- set block body with action icons ---------------- */
+const PATH_SVG='<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="19" r="2.2" fill="currentColor"/><circle cx="19" cy="5" r="2.2" fill="currentColor"/><path d="M6.5 17.5C10 14 6 10.5 10 9s6 0 7.5-2.5"/></svg>';
+function actsHTML(x){
+  const fav=S.favs.includes(x.id), R=defRoute(), on=R&&R.sets.includes(x.id);
+  return `<div class="acts">
+    <button class="sa${fav?' on':''}" data-fav="${x.id}" title="Favorite" aria-label="Favorite" style="${fav?'color:var(--fav)':''}">${fav?'♥':'♡'}</button>
+    <button class="sa${on?' on':''}" data-path="${x.id}" title="${on?'Remove from':'Add to'} ${R?esc(R.name):'route'}" aria-label="Toggle in default route" style="--rc:${R?R.color:'#fff'}">${PATH_SVG}</button>
+    <button class="sa" data-plus="${x.id}" title="Choose routes" aria-label="Choose routes">＋</button>
+  </div>`;
+}
+function infoBtn(x){ return `<button class="flagbtn" data-sinfo="${x.id}" title="Details" aria-label="Details"><span class="fls">${flagsHTML(x,true)||'<span class="unk">🌐</span>'}</span><i>i</i></button>`; }
+function shortName(x){ return x.name.replace(/\s*\([^)]*\)/g,'').trim(); }
+function setBody(x){
+  const ic=iconsHTML(x);
+  return `<div class="nmrow"><span class="nm" title="${esc(x.name)}">${esc(shortName(x))}</span>${infoBtn(x)}</div>
+    <div class="meta"><span class="tm">${fmtS(x.s)}–${fmtS(x.e)}</span><span class="stars" title="${TIERS[x.t]}">${'★'.repeat(5-x.t)}</span>${ic?`<span class="ic">${ic}</span>`:''}</div>
+    <div class="gchips">${x.g.map(g=>`<span class="gch" style="--gc:${GENRES[g].c}">${GENRES[g].n}</span>`).join('')}</div>${actsHTML(x)}`;
+}
+/* ---------------- GRID: stages as rows, time scrolls sideways ---------------- */
+function gridHeight(){
+  const hdr=document.getElementById('hdr').getBoundingClientRect().height;
+  const lb=document.getElementById('legbar').getBoundingClientRect().height;
+  return Math.max(260, window.innerHeight - hdr - lb - 10);
+}
+function hppm(){
+  const mode=document.body.dataset.mode; const labw=mode==='cover'?62:84;
+  const w=(document.getElementById('main').clientWidth||window.innerWidth)-10-labw;
+  const fit=w/(T1-T0);
+  const base = mode==='cover' ? Math.max(2.0,fit) : Math.max(1.8,fit);
+  return {p:base*(S.zoom||1), labw};
+}
+function renderGridRows(){
+  const now=bkkNow(); const {p,labw}=hppm(); const days=daysShown();
+  const SPAN=T1-T0, GAP=days.length>1?40:0;           // minutes of spacer between days
+  const off=i=>i*(SPAN+GAP);                          // minute offset of day i on the shared timeline
+  const W=Math.round((days.length*SPAN+(days.length-1)*GAP)*p);
+  const X=(i,m)=>(off(i)+m-T0)*p;
+  const stages=STAGES.filter(s=>stageVisible(s.id));
+  let out=`<div class="gridwrap rows" style="--gridh:${gridHeight()}px"><div class="rgrid" style="--labw:${labw}px;--trackw:${W}px;--nrows:${stages.length}">`;
+  out+=`<div class="rcorner">${days.length>1?'All 3':days[0].label}</div><div class="rtime">`;
+  days.forEach((d,i)=>{
+    if(days.length>1) out+=`<span class="rday" style="left:${X(i,T0)}px">${d.label}</span>`;
+    for(let m=Math.ceil(T0/30)*30+30;m<=T1-10;m+=30) if(!(days.length>1&&m<T0+45)) out+=`<span class="rtick${m%60?'':' h'}" style="left:${X(i,m)}px">${m%60?':30':fmtS(m)}</span>`;
+    out+=`<span class="rtick" style="left:${X(i,SUNSET)}px;top:-1px">🌅</span>`;
+    if(now&&now.day===d.id&&now.m>=T0&&now.m<=T1) out+=`<span class="vnowlab" style="left:${X(i,now.m)}px">NOW</span>`;
+  });
+  out+='</div>';
+  for(const st of stages){
+    const hosts=days.map(d=>(HOSTS[d.id]||{})[st.id]).filter(Boolean); const h=days.length===1?hosts[0]:(st.id==='bb'?hosts[0]:null);
+    out+=`<div class="rlab" style="--sc:${st.c}">${document.body.dataset.mode==='cover'?st.short:st.name.replace(/([a-z])([A-Z])/,'$1<br>$2')}${h?`<small>${st.id==='bb'?'🚚 ':'🏷️ '}${esc(h.t)}${h.sure?'':'~'}</small>`:''}</div>`;
+    let tr=`<div class="rtrack" style="--sc:${st.c}">`;
+    days.forEach((d,i)=>{
+      if(i>0) tr+=`<div class="dsep" style="left:${X(i,T0)-GAP*p}px;width:${GAP*p}px"><span>${d.label}</span></div>`;
+      for(let m=Math.ceil(T0/30)*30;m<=T1;m+=30) tr+=`<div class="vline${m%60?' half':''}" style="left:${X(i,m)}px"></div>`;
+      tr+=`<div class="vsun" style="left:${X(i,SUNSET)}px"></div>`;
+      if(now&&now.day===d.id&&now.m>=T0&&now.m<=T1) tr+=`<div class="vnow" style="left:${X(i,now.m)}px"></div>`;
+      const hh=(HOSTS[d.id]||{})[st.id]; if(days.length>1&&hh&&st.id!=='bb') tr+=`<span class="dhost" style="left:${X(i,T0)+2}px">🏷️ ${esc(hh.t)}</span>`;
+      for(const x of SETS.filter(z=>z.day===d.id&&z.stage===st.id)){
+        const left=X(i,x.s), w=(x.e-x.s)*p-3; const rc=inRoute(curRoute(),x.id);
+        const isLive=now&&now.day===d.id&&now.m>=x.s&&now.m<x.e;
+        const cls=['set','t'+x.t,x.thai?'thai':'',x.thai==='likely'?'likely':'',matches(x)?'':'dim',rc?'inroute':'',isLive?'live':''].join(' ');
+        tr+=`<div class="${cls}" data-id="${x.id}" style="left:${left+1}px;width:${w}px;--rc:${curRoute().color}">${setBody(x)}</div>`;
+      }
+    });
+    out+=tr+'</div>';
+  }
+  return out+'</div></div>';
+}
+function stopsOf(r,day){
+  const F=SETS.filter(x=>x.day===day&&r.sets.includes(x.id)).sort((a,b)=>a.s-b.s||a.e-b.e);
+  const stops=[];
+  for(const x of F){ const last=stops[stops.length-1];
+    const par=last&&last.some(y=>{const ov=Math.min(x.e,y.e)-Math.max(x.s,y.s); return ov>=0.5*Math.min(x.e-x.s,y.e-y.s);});
+    if(par) last.push(x); else stops.push([x]); }
+  return stops;
+}
+function drawRouteLines(){
+  const rows=S.layout==='rows';
+  document.querySelectorAll('.rgrid,.grid').forEach(G=>{
+    G.querySelectorAll('svg.rlines').forEach(n=>n.remove());
+    const gb=G.getBoundingClientRect(); const rs=shownRoutes(); if(!rs.length) return;
+    const rect=id=>{const el=G.querySelector(`.set[data-id="${id}"]`); if(!el) return null; const b=el.getBoundingClientRect(); return {x:b.left-gb.left,y:b.top-gb.top,w:b.width,h:b.height};};
+    const dayIds=[...new Set([...G.querySelectorAll('.set')].map(el=>el.dataset.id.split('-')[0]))]; if(!dayIds.length) return;
+    let paths='', under='';
+    rs.forEach((r,ri)=>{
+      const top=S.rlpos!=='bottom'; const LW=3.5; // subway style: lines side by side, one lane per route that uses this block
+      const lane=id=>{ const k=rs.filter(q=>q.sets.includes(id)).indexOf(r); return 4+Math.max(0,k)*LW; };
+      const off=6+ri*5;
+      const pt=(x,which)=>{ const b=rect(x.id); if(!b) return null;
+        if(rows){ const y=top? b.y+lane(x.id) : b.y+b.h-lane(x.id); return which==='in'?{x:b.x+2,y}:{x:b.x+b.w-2,y}; }
+        const xx=b.x+b.w-off; return which==='in'?{x:xx,y:b.y+2}:{x:xx,y:b.y+b.h-2}; };
+      let d=''; const allStops=[];
+      for(const dayId of dayIds){ const stops=stopsOf(r,dayId); allStops.push(...stops);
+      stops.forEach((stop,i)=>{
+        for(const x of stop){ const a=pt(x,'in'), b=pt(x,'out'); if(a&&b) d+=`M${a.x},${a.y}L${b.x},${b.y}`; }
+        const nx=stops[i+1]; if(!nx) return;
+        for(const x of stop) for(const y of nx){ const a=pt(x,'out'), b=pt(y,'in'); if(!a||!b) continue;
+          if(rows){ let x1=a.x, x2=b.x; if(x2<x1+14){ const m=(Math.min(x1,x2)+Math.max(x1,x2))/2; x1=Math.min(x1,m); x2=Math.max(x2,x1+14); }
+            const mx=(x1+x2)/2; d+=`M${a.x},${a.y}L${x1},${a.y}C${mx},${a.y} ${mx},${b.y} ${x2},${b.y}L${b.x},${b.y}`; }
+          else { let y1=a.y, y2=b.y; if(y2<y1+14){ y2=y1+14; } const my=(y1+y2)/2; d+=`M${a.x},${a.y}C${a.x},${my} ${b.x},${my} ${b.x},${y2}L${b.x},${b.y}`; } }
+      }); }
+      if(!d) return;
+      under+=`<path d="${d}" stroke="#0b0820" stroke-width="${rows?5:6}" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/>`;
+      paths+=`<path d="${d}" stroke="${r.color}" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="${DASHES[r.dash||'solid']||''}"/>`;
+      if(!rows) for(const st of allStops) for(const x of st){ const a=pt(x,'in'); if(a) paths+=`<circle cx="${a.x}" cy="${a.y}" r="3.5" fill="${r.color}" stroke="#0b0820" stroke-width="1.5"/>`; }
+    });
+    const svg=document.createElementNS('http://www.w3.org/2000/svg','svg'); svg.setAttribute('class','rlines');
+    svg.setAttribute('width',G.scrollWidth); svg.setAttribute('height',G.scrollHeight); // subway "stations": one white pill per block, spanning the lanes of the routes that stop there
+    let st='';
+    if(rows) G.querySelectorAll('.set').forEach(el=>{ const n=rs.filter(r=>r.sets.includes(el.dataset.id)).length; if(!n) return;
+      const b=el.getBoundingClientRect(); const h=(n-1)*3.5+6; const y0=S.rlpos!=='bottom'? b.top-gb.top+4-3 : b.top-gb.top+b.height-4-(n-1)*3.5-3;
+      st+=`<rect x="${b.left-gb.left-1}" y="${y0}" width="7" height="${h}" rx="3.5" fill="#fff" stroke="#0b0820" stroke-width="1.5"/>`; });
+    svg.innerHTML=under+paths+st; G.appendChild(svg);
+    // leave room in each block for the bands it carries
+    if(rows) G.querySelectorAll('.set').forEach(el=>{ const n=rs.filter(r=>r.sets.includes(el.dataset.id)).length; el.style.setProperty('--lane',(n?(n-1)*3.5+7:0)+'px'); });
+    else G.querySelectorAll('.set').forEach(el=>{ const n=rs.filter(r=>r.sets.includes(el.dataset.id)).length; el.style.setProperty('--bandpad',(n?n*5+5:0)+'px'); if(n) el.style.paddingRight=(n*5+6)+'px'; });
+  });
+}
+function scrollListToNow(){ if(S.view!=='list') return; const el=document.querySelector('.lnow'); if(!el) return; const h=document.getElementById('hdr').getBoundingClientRect().height; window.scrollTo(0,Math.max(0,el.getBoundingClientRect().top+window.scrollY-h-18)); }
+function scrollGridToNow(){
+  const now=bkkNow(); const {p}=hppm();
+  document.querySelectorAll('.gridwrap.rows').forEach(g=>{
+    if(now&&(S.day==='all'||now.day===S.day)&&now.m>=T0&&now.m<=T1){ const i=S.day==='all'?DAYS.findIndex(d=>d.id===now.day):0; g.scrollLeft=Math.max(0,(i*(T1-T0+40)+now.m-T0)*p-6); }
+  });
+}
+/* ---------------- GRID (stages as columns) ---------------- */
+function renderGrid(){
+  const now=bkkNow(); let out='';
+  const ppm=parseFloat(getComputedStyle(document.body).getPropertyValue('--ppm'))||1.5;
+  const H=(T1-T0)*ppm;
+  for(const d of daysShown()){
+    const stages=STAGES.filter(s=>stageVisible(s.id));
+    out+=`<div class="dayhead"><h2>${d.long}</h2><span class="meta">Gates ~3 PM · music to ~12:30 AM</span></div>`;
+    out+=`<div class="gridwrap"><div class="grid" style="--ncols:${stages.length}">`;
+    out+=`<div class="ghead corner"> </div>`;
+    for(const st of stages){ const h=(HOSTS[d.id]||{})[st.id];
+      out+=`<div class="ghead" style="--sc:${st.c}">${st.name.replace(/([a-z])([A-Z])/,'$1<br>$2')}${h?`<small>${st.id==='bb'?'🚚 ':'🏷️ '}${esc(h.t)}${h.sure?'':' ~'}</small>`:''}<div class="bar"></div></div>`; }
+    // time column
+    let tc=`<div class="timecol" style="height:${H}px;position:sticky">`;
+    for(let m=Math.ceil(T0/60)*60;m<=T1;m+=60) tc+=`<div class="tick" style="top:${(m-T0)*ppm}px">${fmtS(m)}${m>=1440?'<br>am':''}</div>`;
+    tc+=`<div class="tick" style="top:${(SUNSET-T0)*ppm}px;color:#ffb55a">🌅</div></div>`;
+    out+=tc;
+    for(const st of stages){
+      let col=`<div class="col" style="height:${H}px;--sc:${st.c}">`;
+      for(let m=Math.ceil(T0/30)*30;m<=T1;m+=30) col+=`<div class="hline${m%60?' half':''}" style="top:${(m-T0)*ppm}px"></div>`;
+      col+=`<div class="sunline" style="top:${(SUNSET-T0)*ppm}px"></div>`;
+      if(now&&now.day===d.id&&now.m>=T0&&now.m<=T1) col+=`<div class="nowline" style="top:${(now.m-T0)*ppm}px">${st===stages[0]?'<span>NOW</span>':''}</div>`;
+      for(const x of SETS.filter(z=>z.day===d.id&&z.stage===st.id)){
+        const top=(x.s-T0)*ppm, h=(x.e-x.s)*ppm-3; const fav=S.favs.includes(x.id); const rc=inRoute(curRoute(),x.id);
+        const live=now&&now.day===d.id&&now.m>=x.s&&now.m<x.e;
+        const cls=['set','t'+x.t, x.thai?'thai':'', x.thai==='likely'?'likely':'', matches(x)?'':'dim', rc?'inroute':'', h<52?'short':'', live?'live':''].join(' ');
+        col+=`<div class="${cls}" data-id="${x.id}" style="top:${top}px;height:${h}px;--rc:${curRoute().color}">${setBody(x)}</div>`;
+      }
+      out+=col+'</div>';
+    }
+    out+='</div></div>';
+  }
+  return out;
+}
+
+/* ---------------- LIST ---------------- */
+function rowHTML(x){
+  const st=stageById(x.stage), fav=S.favs.includes(x.id), day=DAYS.find(d=>d.id===x.day);
+  return `<div class="lrow${x.thai?' thai':''}${fav?' fav':''}" data-id="${x.id}" style="--sc:${st.c}">
+    <div class="t">${S.day==='all'?day.label.split(' ')[0]+' ':''}${fmtS(x.s)}–${fmtS(x.e)}</div>
+    <div><div class="n">${esc(shortName(x))} ${infoBtn(x)} <span style="font-size:12px">${iconsHTML(x)}</span></div>
+      <div class="s"><span class="pill stage">${st.short}</span>${x.g.map(g=>`<span class="pill">${GENRES[g].n}</span>`).join('')}${tierHTML(x.t)}<span class="rdots">${routeDots(x.id)}</span></div></div>
+    ${actsHTML(x)}
+    ${x.d?`<div class="desc">${esc(x.d)}</div>`:''}
+  </div>`;
+}
+function renderList(){
+  const days=daysShown().map(d=>d.id);
+  let L=SETS.filter(x=>days.includes(x.day)&&stageVisible(x.stage)&&matches(x));
+  const dayIdx=id=>DAYS.findIndex(d=>d.id===id);
+  L.sort((a,b)=>dayIdx(a.day)-dayIdx(b.day)||a.s-b.s||STAGES.findIndex(s=>s.id===a.stage)-STAGES.findIndex(s=>s.id===b.stage));
+  if(!L.length) return `<div class="empty" style="margin-top:12px">No sets match these filters.</div>`;
+  const groups=new Map(); const add=(k,lab,x)=>{ if(!groups.has(k)) groups.set(k,{lab,items:[]}); groups.get(k).items.push(x); };
+  const gb=S.groupby;
+  for(const x of L){
+    if(gb==='stage'){ const st=stageById(x.stage); add(x.stage,`<span style="color:${st.c}">●</span> ${st.name}`,x); }
+    else if(gb==='time'){ const h=Math.floor(x.s/60); add(String(h).padStart(3,'0'),`🕒 ${fmt(h*60)} – ${fmt(h*60+59)}`,x); }
+    else if(gb==='genre'){ for(const g of x.g) add(g,`<span style="color:${GENRES[g].c}">●</span> ${GENRES[g].n}`,x); }
+    else if(gb==='tier'){ add('t'+x.t,`${tierHTML(x.t)} ${TIERS[x.t]}`,x); }
+    else if(gb==='country'){ const k=x.thai?'0TH':(x.c[0]||'zz'); add(k, x.thai?'<span class="thaiflag">🇹🇭 ไทย</span> Thailand':(x.c[0]?flagEmoji(x.c[0])+' '+COUNTRY_NAMES[x.c[0]]:'🌐 Not verified'),x); }
+    else add('all','All sets',x);
+  }
+  let keys=[...groups.keys()];
+  if(gb==='stage') keys.sort((a,b)=>STAGES.findIndex(s=>s.id===a)-STAGES.findIndex(s=>s.id===b));
+  else if(gb==='genre') keys.sort((a,b)=>Object.keys(GENRES).indexOf(a)-Object.keys(GENRES).indexOf(b));
+  else keys.sort();
+  let out=`<div class="lcols">`;
+  for(const k of keys){ const g=groups.get(k);
+    const now=bkkNow(); const inWin=now&&now.m>=T0&&now.m<=T1&&days.includes(now.day);
+    let rows=''; let placed=!inWin;
+    const lab=`<div class="lnow"><span>NOW ${fmtS(now?now.m:0)}</span></div>`;
+    for(const x of g.items){ if(!placed&&x.day===now.day&&x.e>now.m){ rows+=lab; placed=true; } rows+=rowHTML(x); }
+    if(!placed&&g.items.some(x=>x.day===now.day)) rows+=lab;
+    out+=`<details class="grp" open><summary>${g.lab}<span class="cnt">${g.items.length}</span></summary>${rows}</details>`; }
+  return out+'</div>';
+}
+
+/* ---------------- ROUTES ---------------- */
+function walkMin(a,b){ if(a===b) return 0; const k=[a,b].sort((p,q)=>STAGES.findIndex(s=>s.id===p)-STAGES.findIndex(s=>s.id===q)).join('-');
+  const base=(S.walk[k]!=null?S.walk[k]:WALK_DEFAULT[k]); return Math.round(base*S.crowd); }
+function routeBar(){
+  let o=`<div class="rchips">${S.routes.map(r=>`<button class="rchip${r.id===S.cur?' on':''}" data-route="${r.id}" style="--rc:${r.color};border-style:${r.dash&&r.dash!=='solid'?r.dash:'solid'}">${esc(r.name)}<span class="n">${r.sets.length}</span></button>`).join('')}<button class="btn small" data-act="newroute">＋ New route</button></div>`;
+  o+=`<div class="row" style="margin-top:0"><div class="seg"><button data-pview="detail" class="${S.pview==='detail'?'on':''}">🧭 Route</button><button data-pview="compare" class="${S.pview==='compare'?'on':''}">👥 Compare / overlap</button></div></div>`;
+  return o;
+}
+function renderPlan(){
+  let out=routeBar();
+  return out + (S.pview==='compare'?renderCompare():renderRouteDetail());
+}
+function renderRouteDetail(){
+  const R=curRoute(); let out='';
+  out+=`<div class="row"><span style="font-weight:800;color:${R.color}">● ${esc(R.name)}</span>
+   <button class="btn small" data-act="rename">✏️ Rename</button><button class="btn small" data-act="rstyle">🎨 Style</button><button class="btn small" data-act="sharecode">📤 Share</button><button class="btn small" data-act="import">📥 Import</button><button class="btn small" data-act="sync">👥 Shared</button><button class="btn small" data-act="dupe">⧉ Duplicate</button><button class="btn small" data-act="delroute">🗑</button></div>`;
+  if(!R.sets.length) return out+`<div class="empty" style="margin-top:12px">This route is empty.<br>Tap any set in Grid or List, then tick <b style="color:${R.color}">${esc(R.name)}</b>.<br><br>Make one route per plan (Plan A / Plan B) or per friend group, then use <b>👥 Compare</b> to see where they overlap.<br><br><button class="btn small" data-act="walkset">🚶 Walking time settings</button></div>`;
+  for(const d of daysShown()){
+    const F=SETS.filter(x=>x.day===d.id&&R.sets.includes(x.id)).sort((a,b)=>a.s-b.s||a.e-b.e);
+    out+=`<div class="dayhead"><h2>${d.long}</h2><span class="meta">${F.length} set${F.length===1?'':'s'}</span></div>`;
+    if(!F.length){ out+=`<div class="empty">Nothing in this route for this day.</div>`; continue; }
+    let walkTot=0, clashes=0, lost=0; let body='';
+    F.forEach((x,i)=>{
+      const st=stageById(x.stage);
+      const others=routesWith(x.id).filter(r=>r.id!==R.id);
+      body+=`<div class="pcard${x.thai?' thai':''}" data-id="${x.id}" style="--sc:${st.c}">
+        <div class="pt">${fmtS(x.s)}–${fmtS(x.e)}</div>
+        <div style="flex:1"><div class="pn">${flagsHTML(x,true)} ${esc(x.name)} ${iconsHTML(x)}${S.favs.includes(x.id)?' <span style="color:var(--fav)">♥</span>':''}</div>
+        <div class="ps"><span style="color:${st.c}">●</span> ${st.name}${x.stage==='bb'?' (roaming art car)':''}${others.length?` · 👥 also ${others.map(r=>`<span style="color:${r.color}">${esc(r.name)}</span>`).join(', ')}`:''}</div></div>
+        <button class="btn small" data-toggle="${x.id}" data-r="${R.id}">✕</button></div>`;
+      const y=F[i+1]; if(!y) return;
+      const w=walkMin(x.stage,y.stage); walkTot+=w;
+      const gap=y.s-x.e; let cls='ok', msg;
+      if(y.s<x.e){
+        clashes++; const leave=y.s-w; const seenX=Math.max(0,leave-x.s), lenX=x.e-x.s;
+        msg=`<b>⚠ Clash.</b> To catch the start of ${esc(y.name)}, leave ${st.name} at <b>${fmtS(leave)}</b> (you'd see ${seenX} of ${lenX} min). Or split it: leave at ${fmtS(Math.round((x.e+y.s)/2)-Math.round(w/2))}.`;
+        cls=seenX<lenX*0.4?'bad':'warn';
+      } else if(gap<w){
+        lost+=w-gap; msg=`🚶 <b>${w} min walk</b> to ${stageById(y.stage).name}. Leave at <b>${fmtS(y.s-w)}</b> to make the start, or miss ~${w-gap} min.`; cls='warn';
+      } else {
+        msg = x.stage===y.stage ? `🧍 Stay put${gap?` · ${gap} min break`:''}.` : `🚶 <b>${w} min walk</b> to ${stageById(y.stage).name}${gap-w>0?` · ${gap-w} min spare (water, toilets)`:''}.`;
+      }
+      body+=`<div class="leg ${cls}">${msg}</div>`;
+    });
+    out+=`<div class="plansum"><span class="pill">🚶 ~${walkTot} min walking</span><span class="pill" style="${clashes?'color:var(--warn);border-color:var(--warn)':''}">⚠ ${clashes} clash${clashes===1?'':'es'}</span>${lost?`<span class="pill">⏱ ~${lost} min of sets lost to walking</span>`:''}</div><div class="plan">${body}</div>`;
+  }
+  out+=`<div class="row" style="margin-top:14px"><button class="btn small" data-act="walkset">🚶 Walking time settings</button><button class="btn small prim" data-act="savecopy">💾 Save copy with all routes</button><button class="btn small" data-act="share">📋 Copy route as text</button></div>
+  <p class="note">Walking times are rough estimates (crowd factor ×${S.crowd}). No official stage-to-stage distances are published, so tune them in settings once you've walked the site.</p>`;
+  return out;
+}
+/* --- overlap engine --- */
+const STEP=5;
+function routeAt(r,day,t){ return SETS.filter(x=>x.day===day&&r.sets.includes(x.id)&&t>=x.s&&t<x.e); }
+function overlapSegments(day,rs){
+  // returns [{s,e,status:'all'|'some'|'apart'|'free', groups:[{set,routes:[...]}], solo:[{route,set}]}]
+  const segs=[]; let prev=null;
+  for(let t=T0;t<T1;t+=STEP){
+    const where=new Map(); let active=0;
+    for(const r of rs){ const at=routeAt(r,day,t); if(!at.length) continue; active++;
+      const x=at[0]; if(!where.has(x.id)) where.set(x.id,[]); where.get(x.id).push(r); }
+    const groups=[...where.entries()].filter(([,v])=>v.length>1).map(([id,v])=>({set:SETS.find(z=>z.id===id),routes:v}));
+    let status = !active?'free' : (groups.length===1&&groups[0].routes.length===rs.length)?'all' : groups.length?'some':'apart';
+    const key=status+'|'+[...where.entries()].map(([id,v])=>id+':'+v.map(r=>r.id).join('.')).join(',');
+    if(prev&&prev.key===key){ prev.e=t+STEP; }
+    else { prev={s:t,e:t+STEP,status,key,groups,where:[...where.entries()].map(([id,v])=>({set:SETS.find(z=>z.id===id),routes:v}))}; segs.push(prev); }
+  }
+  return segs;
+}
+function renderCompare(){
+  const rs=S.routes.filter(r=>S.cmp.includes(r.id));
+  let out=`<p class="note" style="margin-top:8px">Pick the routes to compare (yours, Plan B, friends' routes you imported):</p>
+  <div class="rchips">${S.routes.map(r=>`<button class="rchip${S.cmp.includes(r.id)?' on':''}" data-cmp="${r.id}" style="--rc:${r.color}">${S.cmp.includes(r.id)?'✓ ':''}${esc(r.name)}</button>`).join('')}</div>`;
+  if(rs.length<2) return out+`<div class="empty">Select at least two routes to see where they overlap.<br><br><button class="btn small" data-act="newroute">＋ New route</button> <button class="btn small" data-act="import">📥 Import a friend's route</button></div>`;
+  const ppm=parseFloat(getComputedStyle(document.body).getPropertyValue('--ppm'))||1.5; const H=(T1-T0)*ppm;
+  for(const d of daysShown()){
+    const segs=overlapSegments(d.id,rs);
+    const tog=segs.filter(s=>s.status==='all').reduce((a,s)=>a+s.e-s.s,0);
+    const some=segs.filter(s=>s.status==='some').reduce((a,s)=>a+s.e-s.s,0);
+    out+=`<div class="dayhead"><h2>${d.long}</h2><span class="meta">🟢 all together ${Math.floor(tog/60)}h${String(tog%60).padStart(2,'0')} · 🟠 partly ${Math.floor(some/60)}h${String(some%60).padStart(2,'0')}</span></div>`;
+    out+=`<div class="cmpwrap"><div class="cmp" style="grid-template-columns:var(--timew) 12px repeat(${rs.length},minmax(${document.body.dataset.mode==='cover'?'108px':'0'},1fr))">`;
+    out+=`<div class="ghead corner"> </div><div class="ghead" title="Together">👥</div>`;
+    for(const r of rs) out+=`<div class="ghead" style="--rc:${r.color};color:${r.color}">${esc(r.name)}<small>${r.sets.filter(id=>id.startsWith(d.id)).length} sets</small></div>`;
+    let tc=`<div class="timecol" style="height:${H}px">`;
+    for(let m=Math.ceil(T0/60)*60;m<=T1;m+=60) tc+=`<div class="tick" style="top:${(m-T0)*ppm}px">${fmtS(m)}</div>`;
+    out+=tc+'</div>';
+    let strip=`<div class="col" style="height:${H}px">`;
+    for(const g of segs) if(g.status==='all'||g.status==='some') strip+=`<div class="tog ${g.status}" style="top:${(g.s-T0)*ppm}px;height:${(g.e-g.s)*ppm}px"></div>`;
+    out+=strip+'</div>';
+    for(const r of rs){
+      let col=`<div class="col" style="height:${H}px">`;
+      for(let m=Math.ceil(T0/60)*60;m<=T1;m+=60) col+=`<div class="hline" style="top:${(m-T0)*ppm}px"></div>`;
+      const F=SETS.filter(x=>x.day===d.id&&r.sets.includes(x.id)).sort((a,b)=>a.s-b.s);
+      F.forEach((x,i)=>{
+        const st=stageById(x.stage); const withR=rs.filter(o=>o.id!==r.id&&o.sets.includes(x.id));
+        const clash=F.some((y,j)=>j!==i&&y.s<x.e&&y.e>x.s);
+        const cls=withR.length===rs.length-1?'together':withR.length?'withsome':'';
+        col+=`<div class="cset ${cls}${clash?' clash':''}" data-id="${x.id}" style="--sc:${st.c};top:${(x.s-T0)*ppm}px;height:${(x.e-x.s)*ppm-3}px"><b>${esc(x.name)}</b><span class="st">${st.short} ${fmtS(x.s)}–${fmtS(x.e)}</span>${withR.length?`<div><span class="rdots">${withR.map(o=>`<i class="rdot" style="background:${o.color}"></i>`).join('')}</span></div>`:''}</div>`;
+      });
+      out+=col+'</div>';
+    }
+    out+='</div></div>';
+    // text timeline: meetups & splits
+    let txt='';
+    for(const g of segs){ if(g.status==='free') continue;
+      const time=`${fmtS(g.s)}–${fmtS(g.e)}`;
+      if(g.status==='all'){ const x=g.groups[0].set; txt+=`<div class="meet all"><span class="mt">${time}</span><div>🟢 <b>Everyone together</b> at ${stageById(x.stage).name} · ${esc(x.name)}</div></div>`; }
+      else { const parts=g.where.map(w=>`${w.routes.map(r=>`<b style="color:${r.color}">${esc(r.name)}</b>`).join(' + ')} @ ${stageById(w.set.stage).short} (${esc(w.set.name)})`).join('<br>');
+        txt+=`<div class="meet ${g.status}"><span class="mt">${time}</span><div>${g.status==='some'?'🟠 Partly together':'⚪ Split up'}<br>${parts}</div></div>`; }
+    }
+    out+=`<details class="grp" style="margin-top:8px"><summary>📋 Meet-ups &amp; splits, step by step</summary><div style="padding:4px 8px">${txt||'<p class="note">No sets on this day.</p>'}</div></details>`;
+  }
+  out+=`<p class="note">🟢 green strip / outline = all selected routes at the same set · 🟠 amber = some of them · striped = a clash inside that route. Overlap is checked every 5 minutes. Tap a set to add it to other routes.</p>`;
+  return out;
+}
+/* share codes: EDC26|name|color|ids */
+const ST_AB={kf:'KF',cg:'CG',ng:'NG',sb:'SB',bj:'BJ',bb:'BB'};
+const DASHES={solid:'',dashed:'9 6',dotted:'1 7'};
+function routeCode(r){ return ['EDC26',r.name.replace(/\|/g,'/'),r.color,r.sets.join(','),r.dash||'solid'].join('|'); }
+/* Minimal text: one line per set, short times and stage codes, follows the day selection. */
+function routeText(R){
+  R=R||curRoute(); const days=daysShown(); let t=R.name+(days.length===1?' · '+days[0].label:'')+'\n';
+  for(const d of days){ const F=SETS.filter(x=>x.day===d.id&&R.sets.includes(x.id)).sort((a,b)=>a.s-b.s);
+    if(!F.length) continue; if(days.length>1) t+=d.label+'\n';
+    for(const x of F) t+=`${fmtS(x.s)}-${fmtS(x.e)} ${ST_AB[x.stage]} ${x.name}\n`; }
+  return t.trim();
+}
+/* Accepts either a route code or the minimal text, exactly as pasted. */
+function importCode(code){
+  const raw=String(code).trim(); const m=raw.split('|');
+  if(m[0]==='EDC26'&&m.length>=4){
+    const ids=m[3].split(',').filter(id=>SETS.some(x=>x.id===id));
+    const r=newRoute(m[1]||'Imported'); r.sets=ids; if(/^#[0-9a-f]{6}$/i.test(m[2])) r.color=m[2]; if(DASHES[m[4]]!=null) r.dash=m[4]; return r;
+  }
+  const lines=raw.split(/\r?\n/).map(l=>l.trim()).filter(Boolean); if(!lines.length) throw new Error('Nothing to import');
+  const ab=Object.fromEntries(Object.entries(ST_AB).map(([k,v])=>[v,k]));
+  const dayOf=s=>{ const t=s.slice(0,3).toLowerCase(); return DAYS.find(d=>d.id===t); };
+  let name='Imported', day=null, ids=[];
+  lines.forEach((l,i)=>{
+    const mm=l.match(/^(\d{1,2}:\d\d)\s*[-–]\s*(\d{1,2}:\d\d)\s+([A-Z]{2})\s+(.+)$/);
+    if(mm){ const st=ab[mm[3]]; const cands=SETS.filter(x=>x.stage===st&&x.name.toLowerCase()===mm[4].toLowerCase()&&(!day||x.day===day.id)&&fmtS(x.s)===mm[1]);
+      const x=cands[0]||SETS.find(x=>x.stage===st&&x.name.toLowerCase()===mm[4].toLowerCase()&&(!day||x.day===day.id)); if(x) ids.push(x.id); return; }
+    const dm=l.match(/^(Fri|Sat|Sun)\b/i); if(dm&&i>0){ day=dayOf(dm[1]); return; }
+    if(i===0){ const parts=l.split(' · '); name=parts[0]; if(parts[1]) day=dayOf(parts[1]); }
+  });
+  if(!ids.length) throw new Error('No sets recognised in that text');
+  const r=newRoute(name); r.sets=[...new Set(ids)]; return r;
+}
+/* ---------------- shared routes via a Google Sheet (Apps Script web app) ---------------- */
+const SYNC_URL_DEFAULT='https://script.google.com/macros/s/AKfycby_UGI5TgNn2mpTOjdMO6aFSc3-Cx2r1e3Wy6BcUaCMr3C_5TCc43a7M3LR8G7qpGY8lQ/exec';   // baked-in Apps Script link (publishing), so friends who get this file are set up already
+const SYNC_SHEET_DEFAULT='1Zp4gUbd71ZquLL_Y-4sv3_bxfCyKE8EvZMfjO6NGwCI';   // Korvyn's shared sheet (read-only browsing works with just this)
+const SYNC_OK=u=>/^https:\/\/script\.google(usercontent)?\.com\/.+/.test(u)||/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?\//.test(u);
+function syncCfg(){ if(!S.sync||!S.sync.did) S.sync=Object.assign({url:'',sheet:'',device:'',squad:'',did:'',shared:[]},S.sync||{}); if(!S.sync.sheet) S.sync.sheet=SYNC_SHEET_DEFAULT;
+  if(!S.sync.did) S.sync.did='d'+Math.random().toString(36).slice(2,8);
+  if(!S.sync.url&&SYNC_URL_DEFAULT) S.sync.url=SYNC_URL_DEFAULT;
+  return S.sync; }
+function guessDevice(){ const c=syncCfg(); if(c.device) return;
+  const tag=c.did.slice(1,4).toUpperCase(); c.device=(/Android/i.test(navigator.userAgent)?'Android':'Phone')+'-'+tag;
+  try{ navigator.userAgentData&&navigator.userAgentData.getHighEntropyValues(['model']).then(v=>{ if(v.model&&/^(Android|Phone)-/.test(c.device)){ const m=v.model.replace(/^SM-F9\w*/i,'Fold').replace(/^SM-/i,'Galaxy '); c.device=m+'-'+tag; save(); } }).catch(()=>{}); }catch(e){}
+  save(); }
+function jsonp(params){ const c=syncCfg(); return new Promise((res,rej)=>{
+  if(!SYNC_OK(c.url)) return rej(new Error('Publishing needs the sheet\'s one-time Apps Script setup. Browsing works already.'));
+  const cb='edcCb'+Date.now().toString(36)+Math.floor(Math.random()*1e5); const s=document.createElement('script');
+  const done=()=>{ clearTimeout(t); delete window[cb]; s.remove(); };
+  const t=setTimeout(()=>{ done(); rej(new Error('The sheet did not answer. Check your connection and the link.')); },20000);
+  window[cb]=d=>{ done(); d&&d.ok?res(d):rej(new Error((d&&d.error)||'The sheet refused the request')); };
+  s.onerror=()=>{ done(); rej(new Error('Could not reach the sheet. Are you online?')); };
+  s.src=c.url+(c.url.includes('?')?'&':'?')+new URLSearchParams(Object.assign({},params,{cb,t:Date.now()})).toString();
+  document.head.appendChild(s); }); }
+function gvizList(){ const c=syncCfg(); return new Promise((res,rej)=>{
+  if(!/^[\w-]{20,}$/.test(c.sheet)) return rej(new Error('No shared sheet set'));
+  const cb='edcGv'+Date.now().toString(36)+Math.floor(Math.random()*1e5); const s=document.createElement('script');
+  const done=()=>{ clearTimeout(t); delete window[cb]; s.remove(); };
+  const t=setTimeout(()=>{ done(); rej(new Error('The sheet did not answer. Check your connection.')); },20000);
+  window[cb]=d=>{ done(); if(!d||d.status==='error') return rej(new Error('The sheet has no Routes tab yet. Publish once to create it.'));
+    const rows=(d.table.rows||[]).map(r=>{ const v=i=>{ const x=r.c[i]; return x? String(x.f!=null&&i===7?x.f:(x.v==null?'':x.v)) : ''; };
+      return {key:v(0),device:v(1),squad:v(2),route:v(3),color:v(4),dash:v(5),code:v(6),updated:v(7)}; }).filter(r=>r.key&&r.key!=='Key'&&r.code.startsWith('EDC26|'));
+    res({ok:true,rows}); };
+  s.onerror=()=>{ done(); rej(new Error('Could not reach the sheet. Are you online?')); };
+  s.src=`https://docs.google.com/spreadsheets/d/${c.sheet}/gviz/tq?tqx=out:json;responseHandler:${cb}&sheet=Routes&headers=1&t=${Date.now()}`;
+  document.head.appendChild(s); }); }
+const syncFetchList=()=>SYNC_OK(syncCfg().url)?jsonp({a:'list'}):gvizList();
+const syncKey=r=>syncCfg().did+'/'+r.id;
+let SYNC_ROWS=null, SYNC_MSG='';
+function agoS(iso){ const m=Math.round((Date.now()-new Date(iso))/60000); if(!(m>=0)) return ''; return m<1?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' d ago'; }
+function showSync(){
+  const c=syncCfg(); guessDevice(); const mine=S.routes.filter(r=>!r.src);
+  let h=`<h3>👥 Shared routes</h3>
+  <p style="font-size:12.5px;color:var(--dim);margin:2px 0 8px">Your squad's routes live in one shared Google Sheet. Publish yours, then browse and load everyone else's. Loaded routes keep working offline.</p>
+  <div class="fgroup"><h4>Your name or device</h4><input class="txt" id="sy-dev" value="${esc(c.device)}" maxlength="30" placeholder="e.g. Korvyn's Fold"></div>
+  <div class="fgroup"><h4>Squad <span style="text-transform:none;font-weight:500">(optional)</span></h4><input class="txt" id="sy-squad" value="${esc(c.squad)}" maxlength="30" placeholder="e.g. Bass crew" list="sy-squads"><datalist id="sy-squads">${[...new Set((SYNC_ROWS||[]).map(r=>r.squad).filter(Boolean))].map(q=>`<option value="${esc(q)}">`).join('')}</datalist></div>
+  <div class="fgroup"><h4>Publish my routes</h4>${mine.map(r=>`<label class="sycheck"><input type="checkbox" class="sy-pub" value="${r.id}" ${c.shared.includes(r.id)?'checked':''}> <span style="color:${r.color}">●</span> ${esc(r.name)} <small>${r.sets.length} sets</small></label>`).join('')||'<p class="tmut">No routes of your own yet.</p>'}
+    <div class="row"><button class="btn small prim" data-act="sypub" data-keep="1">⬆ Publish</button><button class="btn small" data-act="sylist" data-keep="1">⬇ Browse shared</button></div></div>`;
+  if(SYNC_MSG) h+=`<p class="sy-msg">${SYNC_MSG}</p>`;
+  if(SYNC_ROWS){
+    const others=SYNC_ROWS.filter(r=>!r.key.startsWith(c.did+'/'));
+    const groups=new Map(); for(const r of others){ const g=r.squad||'No squad'; if(!groups.has(g)) groups.set(g,[]); groups.get(g).push(r); }
+    const order=[...groups.keys()].sort((a,b)=>(b===c.squad)-(a===c.squad)||(a==='No squad')-(b==='No squad')||a.localeCompare(b));
+    h+=`<div class="fgroup"><h4>Shared by others (${others.length})</h4>`;
+    if(!others.length) h+='<p class="tmut">Nobody else has published yet.</p>';
+    for(const g of order){ h+=`<div class="sygrp">${esc(g)}${g===c.squad?' <small>your squad</small>':''}</div>`;
+      for(const r of groups.get(g).sort((a,b)=>a.device.localeCompare(b.device)||a.route.localeCompare(b.route))){
+        const have=S.routes.find(x=>x.src===r.key); const n=(r.code.split('|')[3]||'').split(',').filter(Boolean).length;
+        h+=`<label class="sycheck"><input type="checkbox" class="sy-get" value="${esc(r.key)}" ${have?'checked':''}> <span style="color:${esc(r.color)}">●</span> <b>${esc(r.device)}</b> · ${esc(r.route)} <small>${n} sets · ${agoS(r.updated)}${have?' · loaded':''}</small></label>`; } }
+    if(others.length) h+=`<div class="row"><button class="btn small prim" data-act="syget" data-keep="1">Load selected</button><button class="btn small" data-act="syall" data-keep="1">Import all</button></div>`;
+    h+='</div>';
+  }
+  h+=`<details class="sy-adv"${SYNC_OK(c.url)?'':' open'}><summary>Sheet link</summary><input class="txt" id="sy-url" value="${esc(c.url)}" placeholder="https://script.google.com/macros/s/…/exec"><p class="tmut" style="font-size:11px">Apps Script web-app link of the shared sheet (needed to publish). Browsing uses the sheet itself${c.sheet?' (connected)':''}. "💾 Save" copies it into files you pass on, so friends are set up automatically.</p></details>`;
+  openSheet(h);
+}
+function syncReadForm(){ const c=syncCfg(); const v=id=>{ const e=document.getElementById(id); return e?e.value.trim():null; };
+  const d=v('sy-dev'), q=v('sy-squad'), u=v('sy-url'); if(d) c.device=d.slice(0,30); if(q!==null) c.squad=q.slice(0,30);
+  if(u!==null&&u!==c.url){ const m=u.match(/docs\.google\.com\/spreadsheets\/d\/([\w-]+)/); if(m){ c.sheet=m[1]; SYNC_MSG='Sheet saved: browsing works. Publishing also needs the Apps Script link (ends in /exec).'; } else c.url=u; }
+  save(); return c; }
+async function syncPublish(){ const c=syncReadForm(); const want=[...document.querySelectorAll('.sy-pub:checked')].map(i=>i.value);
+  if(!SYNC_OK(c.url)){ SYNC_MSG='⚠ Publishing needs the sheet\'s one-time Apps Script link (ends in /exec), under "Sheet link" below. Browsing and loading work already.'; return showSync(); }
+  if(!want.length&&!c.shared.length){ SYNC_MSG='Tick at least one of your routes to publish.'; return showSync(); }
+  SYNC_MSG='⏳ Publishing…'; showSync();
+  try{ for(const id of want){ const r=S.routes.find(x=>x.id===id); if(!r) continue;
+      await jsonp({a:'put',key:syncKey(r),device:c.device,squad:c.squad,route:r.name,color:r.color,dash:r.dash||'solid',code:routeCode(r)}); }
+    for(const id of c.shared.filter(id=>!want.includes(id))) await jsonp({a:'del',key:c.did+'/'+id});
+    c.shared=want; save(); SYNC_MSG=`✅ Published ${want.length} route${want.length===1?'':'s'} as ${esc(c.device)}${c.squad?' in '+esc(c.squad):''}.`;
+    try{ SYNC_ROWS=(await syncFetchList()).rows; }catch(e){}
+  }catch(err){ SYNC_MSG='⚠ '+esc(err.message); }
+  showSync(); }
+async function syncList(){ syncReadForm(); SYNC_MSG='⏳ Loading shared routes…'; showSync();
+  try{ SYNC_ROWS=(await syncFetchList()).rows; SYNC_MSG=''; }catch(err){ SYNC_MSG='⚠ '+esc(err.message); }
+  showSync(); }
+function syncLoad(keys){ let n=0; const rows=(SYNC_ROWS||[]).filter(r=>keys.includes(r.key));
+  for(const row of rows){ let r; try{ r=importCode(row.code); }catch(e){ continue; }
+    const old=S.routes.find(x=>x.src===row.key);
+    if(old){ old.sets=r.sets; old.color=r.color; old.dash=r.dash; old.name=row.device+' · '+row.route; S.routes=S.routes.filter(x=>x!==r); }
+    else { r.src=row.key; r.name=row.device+' · '+row.route; if(!S.cmp.includes(r.id)) S.cmp.push(r.id); }
+    n++; }
+  // unticked routes that were loaded before are removed again
+  const shownKeys=new Set((SYNC_ROWS||[]).map(r=>r.key));
+  const drop=S.routes.filter(x=>x.src&&shownKeys.has(x.src)&&!keys.includes(x.src));
+  if(drop.length){ S.routes=S.routes.filter(x=>!drop.includes(x)); S.cmp=S.cmp.filter(id=>S.routes.some(r=>r.id===id)); if(!S.routes.find(r=>r.id===S.cur)) S.cur=S.routes[0].id; }
+  save(); render(); SYNC_MSG=`✅ ${n} shared route${n===1?'':'s'} loaded${drop.length?', '+drop.length+' removed':''}. Compare them under Routes › Compare.`; showSync(); }
+
+/* Copy that works from file:// and content:// pages (no secure context needed). */
+function copyText(txt){
+  let ok=false; const ta=document.createElement('textarea'); ta.value=txt; ta.setAttribute('readonly','');
+  ta.style.cssText='position:fixed;top:0;left:0;opacity:0;font-size:16px'; document.body.appendChild(ta);
+  ta.focus(); ta.select(); ta.setSelectionRange(0,txt.length);
+  try{ ok=document.execCommand('copy'); }catch(e){}
+  ta.remove();
+  if(!ok&&navigator.clipboard&&window.isSecureContext){ navigator.clipboard.writeText(txt).then(()=>toast('📋 Copied'),()=>toast('⚠ Copy blocked: long-press the box to copy')); return; }
+  toast(ok?'📋 Copied':'⚠ Copy blocked: long-press the box to copy');
+}
+let SHARE_MODE='text';
+function showShare(){
+  const R=curRoute(); const txt=SHARE_MODE==='code'?routeCode(R):routeText(R);
+  openSheet(`<h3>📤 Share "${esc(R.name)}"</h3>
+  <div class="row" style="margin:6px 0"><div class="seg"><button data-smode="text" class="${SHARE_MODE==='text'?'on':''}">Text</button><button data-smode="code" class="${SHARE_MODE==='code'?'on':''}">Code</button></div>
+  <span class="tmut" style="font-size:11.5px">${SHARE_MODE==='text'?'Readable · '+(S.day==='all'?'all days':DAYS.find(d=>d.id===S.day).label):'Full route, for 📥 Import'}</span></div>
+  <textarea class="code" id="sharebox" readonly style="min-height:${SHARE_MODE==='code'?70:160}px">${esc(txt)}</textarea>
+  <p class="tmut" style="font-size:11.5px;margin:6px 0">Friends paste either one into 📥 Import in their copy of this file.</p>
+  <div class="row"><span style="flex:1"></span><button class="btn prim" data-act="docopy">📋 Copy</button></div>`);
+}
+function showStyle(){
+  const R=curRoute();
+  let h=`<h3>🎨 "${esc(R.name)}" style</h3><h4 style="margin:10px 0 6px;font-size:12px;color:var(--dim)">COLOR</h4><div class="swatches">`;
+  h+=[...ROUTE_COLORS,'#ffffff','#ff9f1c'].map(c=>`<button class="sw${R.color===c?' on':''}" data-rcolor="${c}" style="background:${c}" aria-label="${c}"></button>`).join('');
+  h+=`<label class="sw custom" title="Custom color"><input type="color" id="rcolorpick" value="${R.color}"></label></div>`;
+  h+=`<h4 style="margin:14px 0 6px;font-size:12px;color:var(--dim)">LINE</h4><div class="seg">`;
+  h+=Object.keys(DASHES).map(k=>`<button data-rdash="${k}" class="${(R.dash||'solid')===k?'on':''}"><svg width="44" height="10"><path d="M2,5 L42,5" stroke="${R.color}" stroke-width="3" stroke-linecap="round" stroke-dasharray="${DASHES[k]}"/></svg> ${k}</button>`).join('');
+  h+=`</div><div class="row" style="margin-top:14px"><span style="flex:1"></span><button class="btn small prim" data-act="close">Done</button></div>`;
+  openSheet(h);
+}
+
+/* ---------------- INFO + LEGEND ---------------- */
+/* ---------------- Travel & weather panel ---------------- */
+const gm = q => 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q);
+const gdir = (from,to,mode) => 'https://www.google.com/maps/dir/?api=1'+(from?'&origin='+encodeURIComponent(from):'')+'&destination='+encodeURIComponent(to)+'&travelmode='+(mode||'driving');
+const VENUE_Q='Rhythm Park Phuket, Cherngtalay';
+/* Forecast as issued 15 Dec 2026 (UK Met Office hourly for Phuket; The Weather Network daily).
+   Only rows where conditions change are kept. */
+const WX = {
+  thu:{label:'Thu 17 · Hotel EDC beach party (XANA)', sum:'☀️ Sunny, 24–33 °C', rows:[
+    ['12–4 PM','☀️','32–33 °C, feels 35–37 °C','rain 10%','Hottest part of the day. UV very high.'],
+    ['5–8 PM','🌤️','31 → 28 °C','rain 30%','Small chance of a passing shower around sunset.'],
+    ['9 PM–late','🌙','27 → 26 °C','rain ≤10%','Breezy from the east, 13–16 mph.'],
+  ]},
+  fri:{label:'Fri 18', sum:'☀️ Sunny, 24–33 °C · Weather Network: 40% chance of a night storm, 1–3 mm', rows:[
+    ['Gates ~3–4 PM','☀️','33 °C, feels 37 °C','rain ≤10%','Peak heat on arrival and almost no wind (5 mph). Shade and water first.'],
+    ['4–6 PM','🌤️','31–30 °C, feels 35–34 °C','rain 20%','Still very hot. UV drops after ~4:30 PM.'],
+    ['~6:20 PM','🌅','sunset','',''],
+    ['7–8 PM','🌙','28–27 °C, feels 30–29 °C','rain 30%','Wettest window of the night, but still unlikely to rain.'],
+    ['9 PM–12:30 AM','🌙','27 → 26 °C','rain 20 → 10%','Cooler, with a breeze picking up to ~10 mph (gusts 14).'],
+  ]},
+  sat:{label:'Sat 19', sum:'☀️ Sunny, 24–33 °C (Met Office) · ⚠️ Weather Network: showers by day, 60%, 1–3 mm', rows:[
+    ['3–5 PM','☀️','33–31 °C, feels up to 38 °C','',"Hottest-feeling afternoon of the weekend, with light wind (4–7 mph)."],
+    ['~6:20 PM','🌅','sunset','','Subtronics Sunset Set on kineticFIELD starts 6:30 PM.'],
+    ['7 PM–close','🌙','28 → 26 °C','','Otherwise like Friday. Pack the rain layer in case the showers forecast is right.'],
+  ]},
+  sun:{label:'Sun 20', sum:'☀️ Sunny, 24–33 °C (Met Office) · ⚠️ Weather Network: showers, 60%, 2–4 mm (wettest day)', rows:[
+    ['3–6 PM','🌦️','33–30 °C','','Most likely day for a shower. A short tropical downpour is the typical pattern.'],
+    ['7 PM–close','🌙','28 → 26 °C','','Expect damp ground. Wear closed shoes.'],
+  ]},
+};
+function travelHTML(){
+  const L=(href,txt)=>`<a href="${href}" target="_blank" rel="noopener">${txt}</a>`;
+  let h=`<h3>🚌 Travel &amp; weather</h3>`;
+  h+=`<div class="tsec"><div class="th">📍 Rhythm Park, Laguna / Cherngtalay</div>
+    <div>Next to Bang Tao Beach, ~30 km from the airport (30–40 min off-peak). Gates ~3 PM, music until ~12:30 AM.</div>
+    <div class="tlinks">${L(gm(VENUE_Q),'🗺️ Open in Maps')} ${L(gdir('',VENUE_Q),'🚗 Directions from here')} ${L(gdir('',VENUE_Q,'walking'),'🚶 Walking')}</div></div>`;
+  h+=`<div class="tsec"><div class="th">🚌 Official shuttles <span class="tmut">(3-day ticket holders only, ฿1,800 for all 3 days)</span></div>
+    <div>Book an outbound slot between 2 PM and 7 PM. Returns run 11 PM–2 AM to the same stop.</div><ul class="tlist">`;
+  [['Phuket International Airport (HKT)','Phuket International Airport'],['Kamala Market','Kamala Market Phuket'],['Jungceylon, Patong','Jungceylon Patong'],['NH Boat Lagoon','NH Boat Lagoon Resort Phuket'],['Central Floresta','Central Phuket Floresta'],['Sanamchai Sport Stadium','Sanamchai Sport Stadium Phuket']]
+    .forEach(([n,q])=>h+=`<li><b>${n}</b> ${L(gm(q),'map')} · ${L(gdir(q,VENUE_Q),'route to venue')}</li>`);
+  h+=`</ul></div>`;
+  h+=`<div class="tsec"><div class="th">🚕 Grab / Bolt / taxi</div><ul class="tlist">
+    <li>From Patong ~17 km, 30–45 min. From Kata/Karon add ~15 min. Bang Tao and Laguna hotels can walk or take a short ride.</li>
+    <li>Leaving at close (~12:30 AM) means surge pricing and long waits. Either leave 15 min before the closer ends, or walk out toward the main road and agree a meet-up point first.</li>
+    <li>Single-day tickets don't get shuttle access, so pre-book a driver if you can.</li>
+    <li>Mobile data jams in big crowds. Download an offline Google Maps area for Phuket before you go.</li></ul></div>`;
+  h+=`<div class="tsec"><div class="th">🏨 Around the festival</div><ul class="tlist">
+    <li><b>Hotel EDC</b>, Angsana Laguna (17–21 Dec) ${L(gm('Angsana Laguna Phuket'),'map')}</li>
+    <li><b>Thu 17 beach party</b>, XANA Beach Club (separate ticket) ${L(gm('XANA Beach Club Phuket'),'map')} · ${L(gdir('XANA Beach Club Phuket',VENUE_Q),'to venue')}</li>
+    <li>Pharmacies and 7-Eleven on the Laguna / Cherngtalay strip: ${L(gm('7-Eleven Cherngtalay'),'nearest 7-Eleven')} · ${L(gm('pharmacy near Laguna Phuket'),'pharmacy')}</li>
+    <li>Hospitals: ${L(gm('Bangkok Hospital Phuket'),'Bangkok Hospital Phuket')} · ${L(gm('Thalang Hospital'),'Thalang Hospital')} (closest public). Emergency: 1669 (ambulance), 1155 (tourist police).</li></ul></div>`;
+  h+=`<h3 style="margin-top:14px">🌦️ Weather <span class="tmut" style="font-size:11.5px;font-weight:500">only the hours where things change</span></h3>`;
+  for(const k of ['thu','fri','sat','sun']){ const w=WX[k];
+    h+=`<div class="wday"><div class="wh"><b>${w.label}</b><span>${w.sum}</span></div>`;
+    for(const r of w.rows) h+=`<div class="wrow"><span class="wt">${r[0]}</span><span class="wi">${r[1]}</span><span class="wv">${r[2]}${r[3]?` · <b>${r[3]}</b>`:''}${r[4]?`<br><span class="tmut">${r[4]}</span>`:''}</span></div>`;
+    h+=`</div>`; }
+  h+=`<p class="note">Forecast issued 15 Dec 2026 by the UK Met Office (hourly) and The Weather Network (daily). The two disagree on weekend showers, so check again the day before: ${L('https://weather.metoffice.gov.uk/forecast/w1muznhsy','Met Office hourly')} · ${L('https://www.theweathernetwork.com/en/city/th/phuket/phuket/14-days','Weather Network 14-day')}. Pack sunscreen, a hat for the 3–5 PM heat, a thin rain layer, earplugs and a power bank.</p>`;
+  return h;
+}
+
+/* ---- Credit & license: edit these three lines to change the attribution ---- */
+const CREDIT={ owner:'Korvyn Dornseif', year:'2026',
+  license:'Shared with friends under Creative Commons BY-NC-ND 4.0: you may pass this file on unchanged, with this credit, for free. No selling it, charging for it, or publishing edited versions as your own.' };
+function creditHTML(){ return appInfoHTML()+`<div class="credit"><div><b>EDC Thailand 2026 Lineup &amp; Route Planner</b></div>
+  <div>© ${CREDIT.year} ${esc(CREDIT.owner)}. Created by ${esc(CREDIT.owner)}, built with Claude.</div>
+  <div class="tmut">${esc(CREDIT.license)}</div>
+  <div class="tmut">Not affiliated with Insomniac or EDC. Artist names belong to their owners. Set-time and artist info comes from public sources listed above.</div></div>`; }
+const GENRE_INFO={
+  edm:'Festival mainstage sound: huge build-ups, big drops, anthemic hooks and singalong vocals. ~126–130 BPM.',
+  house:'Four-on-the-floor groove from Chicago: warm basslines, soulful or chopped vocals, piano and disco touches. ~120–126 BPM.',
+  techhouse:'House swing with techno\'s punch: rolling basslines, crisp percussion, minimal hooks built for long, groovy sets. ~124–128 BPM.',
+  melodic:'Emotive, atmospheric house/techno: long arpeggios, lush pads and slow-building drops (Afterlife / Anjunadeep vibe). ~120–126 BPM.',
+  techno:'Driving, hypnotic, mostly instrumental club music from Detroit and Berlin: relentless kicks, synth textures and acid lines. ~128–140 BPM.',
+  hardtechno:'Fast, distorted, industrial techno and hard groove: pounding kicks, rave stabs and trance leads. ~145–160 BPM.',
+  trance:'Euphoric, melodic and uplifting: soaring leads, long breakdowns and big emotional peaks. ~132–140 BPM.',
+  bass:'Dubstep, riddim, trap and bass house: half-time grooves, heavy wobbly or growling bass and headbanger drops. ~140–150 BPM.',
+  dnb:'Drum & bass: rapid breakbeats with deep sub-bass, from rolling liquid to high-energy jump-up. ~172–176 BPM.',
+  hardstyle:'Dutch-born hard dance: distorted "reverse bass" kicks, epic melodies and screeching leads; rawstyle and hardcore go faster. ~150–160+ BPM.',
+  open:'Open format: DJs mixing across genres, from hip-hop and R&B to house and bass, to read the crowd.',
+};
+function genreGuideHTML(){ return `<h3>🎚️ Genre guide</h3><div class="legend">`+Object.entries(GENRES).map(([k,g])=>`<div style="align-items:flex-start"><span class="gch" style="--gc:${g.c};flex:0 0 auto">${g.n}</span><span style="font-size:12px;color:var(--dim)">${GENRE_INFO[k]||''}</span></div>`).join('')+`</div>`; }
+/* Insomniac profile slugs confirmed during research (pages carry bio + Instagram link). */
+const LINKS={"Dom Dolla":{"ig":"domdolla","sc":"domdolla","sp":"205i7E8fNVfojowcQSfK9m","ins":"dom-dolla","b":"Grammy-nominated Australian house producer behind \"Take It\" and \"Rhyme Dust\" with MK; one of the fastest risers in house music."},"Martin Garrix":{"ig":"martingarrix","sc":"martingarrix","sp":"60d24wfXkVzDSfLS6hyCjZ","ins":"martin-garrix","b":"Dutch DJ/producer who broke out at 17 with \"Animals\"; runs STMPD RCRDS and has been DJ Mag's #1 DJ five times."},"Tiësto":{"ig":"tiesto","sc":"tiesto","sp":"2o5jDhtHVPhrJdv3cEQ99Z","ins":"tiesto","b":"Grammy-winning Dutch DJ with 8+ billion streams, named Mixmag's \"Greatest DJ of All Time\"; a long-running Las Vegas resident."},"DJ Snake":{"ig":"djsnake","sc":"djsnake","ins":"dj-snake","b":"French producer who signed to Mad Decent in 2012; albums Encore and Carte Blanche gave hits with Selena Gomez, Cardi B and J Balvin."},"Charlotte de Witte":{"ig":"charlottedewittemusic","sc":"charlottedewittemusic","sp":"1lJhME1ZpzsEa5M0wW6Mso","ins":"charlotte-de-witte","b":"Belgian techno DJ, producer and KNTXT label boss who rose from Ghent's underground to the top of world techno."},"Above & Beyond":{"ig":"aboveandbeyond","sc":"aboveandbeyond","sp":"10gzBoINW3cLJfZUka8Zoe","ins":"above-beyond","b":"UK trio Jono, Tony and Paavo: 25 years in trance, founders of Anjunabeats/Anjunadeep and hosts of the weekly Group Therapy show."},"Kaskade":{"ig":"kaskade","sc":"kaskade","sp":"6TQj5BFPooTa08A7pk8AQ1","ins":"kaskade","b":"US house pioneer Ryan Raddon, eight-time Grammy nominee (incl. Kx5 with deadmau5); 2024 Super Bowl in-game DJ."},"James Hype":{"ig":"jameshype","sc":"jameshypethedj","sp":"43BxCL6t4c73BQnIJtry5v","ins":"james-hype","b":"UK DJ/producer famous for bootlegs and live-edit sets; hits \"Ferrari\" and \"Afraid\"; plays arenas like the O2."},"Mau P":{"ig":"maup","sc":"realmaup","sp":"0w1sbtZVQoK6GzV4A4OkCv","ins":"mau-p","b":"Dutch tech house producer (ex-Maurice West) whose debut \"Drugs From Amsterdam\" hit ~200M streams; Wynn Las Vegas resident."},"Andy C":{"ig":"andyc_ramagram","sc":"andyc_ram","ins":"andy-c","b":"The \"Executioner\": British drum & bass legend with 40+ awards, boss of Ram Records (Chase & Status, Sub Focus), famous for three-deck mixing."},"Subtronics":{"ig":"subtronics","sc":"subtronics","sp":"3NJ94iuAmmMjbszODYT6pO","ins":"subtronics","b":"Philadelphia dubstep producer (Jesse Kardon) known for wild, cartoonish sound design and the Cyclops Army; runs Cyclops Recordings."},"Level Up":{"ig":"levelupdub","sc":"levelup999","sp":"1ZpDxqXS6HAvoZyCzQfKRb","ins":"level-up","b":"Sonya Broner, a former battle DJ trained under Rob Swift, now a heavy dubstep producer on Deadbeats, GRVDNCR and Buygore; Subtronics' partner."},"ATLiens":{"ig":"atliensofficial","sc":"atliens","sp":"74RET4rCZPTGzhsLjD0i3g","ins":"atliens","b":"Masked Atlanta dubstep duo with chrome helmets and red eyes; broke out when Skrillex premiered \"Chief\" at Boiler Room."},"Peekaboo":{"ig":"peekaboobeats","sc":"peekaboobeats","sp":"4Ok1Cm5YX5StCQZgH0r2xF","ins":"peekaboo","b":"US bass producer Matthew Lucas, known for groovy, minimal \"wook-step\" dubstep; debut album Eyes Wide Open, sold-out 2024 tour."},"Basstripper":{"ig":"basstripper","sc":"basstripper","sp":"1tSiIyp5dxfbEaS0nZGMEl","ins":"basstripper","b":"Belgian drum & bass DJ/producer known for high-energy jump-up and dancefloor DnB with huge crowd-sing-along edits."},"Dennett":{"ig":"dennettofficial","sc":"dennettofficial","sp":"00iuR3hBqoYxY8I0XYcWN9","ins":"dennett","b":"Young US producer from Orange County, now in Tucson, blending melodic and heavy bass music."},"SABAI":{"ig":"sabaimusic","sc":"sabaimusic","sp":"4OaSyxqlkp7aVpAZwF02QZ","ins":"sabai","b":"Canadian producer mixing future bass, house, R&B and pop (\"Million Days\"); Monstercat alumnus, runs his own label IKIGAI."},"WhoMadeWho":{"ig":"WhoMadeWhoOfficial","sc":"whomadewho","sp":"50Lr1puweM1hFsF1LpIZLM","ins":"whomadewho","b":"Danish electronic band (Høffding, Barford, Kjellberg): six albums on Kompakt, Innervisions and Life & Death, live melodic house with rock and jazz."},"CamelPhat":{"ig":"camelphatmusic","sc":"CAMELPHAT","sp":"240wlM8vDrf6S4zCyzGj2W","ins":"camelphat","b":"Liverpool duo Dave Whelan and Mike Di Scala, behind billion-stream \"Cola\"; release on Afterlife and their own When Stars Align; Pacha Ibiza residents."},"Vintage Culture":{"ig":"vintageculture","sc":"vintageculturemusic","sp":"28uJnu5EsrGml2tBd7y8ts","ins":"vintage-culture","b":"Brazilian house superstar Lukas Ruiz, 1.5B+ streams, collaborations with Tiësto and David Guetta; runs the Só Track Boa festival brand."},"Funk Tribu":{"ig":"funktribu","sc":"funktribumusic","sp":"1vK8NnrPlBlF34LaiFX1SK","ins":"funk-tribu","b":"Berlin-based Colombian producer with a retro-futurist 90s/2000s rave sound; known for \"Phonky Tribu\", releases on Speedmaster and KTK."},"Korolova":{"ig":"korolova.dj","sc":"korolovadj","sp":"0I6oCyQQ1Q50q97y9B9gAx","ins":"korolova","b":"Ukrainian melodic techno/progressive DJ: 100+ shows in 50 countries in a year, DJ Mag Top 100, Tomorrowland mainstage and EDC Las Vegas."},"Odd Mob":{"ig":"odd_mob","sc":"ODDMOB","sp":"4qLwtWhlhyAoQ4S9mSrDW9","ins":"odd-mob","b":"Brisbane producer Harry Hope: genre-hopping house, from \"Is It A Banger\" to Beatport #1 \"Losing Control\" with OMNOM and the \"Get Busy\" era."},"KREAM":{"ig":"wearekream","sc":"kreamofficial","sp":"0DdDnziut7wOo6cAYWVZC5","ins":"kream","b":"Norwegian brothers Daniel and Markus Slettebakken making melodic tech house; a billion+ plays and the LIQUID : LAB video series."},"OMNOM":{"ig":"imOMNOM","sc":"omnom","sp":"3PYRXP25JcbqhvNaJYcnWy","ins":"omnom","b":"LA producer of bass-heavy house who broke out with \"Fo Free\"; his Odd Mob collab \"Losing Control\" hit #1 on Beatport."},"Jackie Hollander":{"ig":"jackiehollander","sc":"jackiehollander","sp":"5ykY9Uweo3gl5VFpb6z6pQ","ins":"jackie-hollander","b":"US house DJ/producer with bouncy, groovy, vocal-led house; part of the Insomniac Records orbit."},"Baggi":{"ig":"baggiofficial","sc":"baggiofficial","sp":"2YMB0FGsysOP5wOGJpXZom","ins":"baggi","b":"Dutch house DJ with releases on Defected, Toolroom and Strictly Rhythm; Creamfields, EDC and Mysteryland, came up at Club Revolution Rotterdam."},"Green Velvet":{"ig":"officialgreenvelvet","sc":"green-velvet-1","ins":"green-velvet","b":"Chicago house icon Curtis Jones (also Cajmere), boss of Relief Records; anthems \"La La Land\" and \"Flash\", famous for his green mohawk and deadpan vocals."},"Steve Angello":{"ig":"steveangello","sc":"STEVEANGELLO","sp":"4FqPRilb0Ja0TKG3RS3y4s","ins":"steve-angello","b":"Swedish House Mafia co-founder and Size Records boss; SHM's Paradise Again went #1 on Billboard Dance/Electronic."},"Sofi Tukker":{"ig":"sofitukker","sc":"sofitukker","sp":"586uxXMyD5ObPuzjtrzO1Q","ins":"sofi-tukker","b":"Grammy-nominated NYC duo Sophie Hawley-Weld and Tucker Halpern: bilingual, Brazilian-tinged house from \"Drinkee\" to \"Best Friend\"; Las Vegas residents."},"Loco Dice":{"ig":"locodiceofc","sc":"locodiceofc","sp":"4rbw4Z9Hjn6n9x5oYzZe7P","ins":"loco-dice","b":"Düsseldorf DJ with Tunisian roots who went from touring with Snoop Dogg to Desolat and Ibiza; tech house/techno heavyweight, runs En Coleur."},"Jamie Jones":{"ig":"jamiejonesmusic","sc":"jamie-jones","sp":"4admDxmnri5Zco0xYrJ0ji","ins":"jamie-jones","b":"Welsh tech house leader: Hot Creations label, Paradise parties at DC-10 Ibiza, Hot Natured; RA's #1 DJ in 2011."},"Showtek":{"ig":"showtek","sc":"showtek","sp":"3gk0OYeLFWYupGFRHqLSR7","ins":"showtek","b":"Dutch brothers Wouter and Sjoerd Janssen: hardstyle pioneers turned big-room stars (\"Booyah\", \"Bad\" with David Guetta); here playing a hardstyle set."},"Coone":{"ig":"djcoone","sc":"coone","sp":"1Wt63OMKtv6v2ivHuQLm2C","ins":"coone","b":"Belgian hardstyle veteran and founder of the Dirty Workz label; sold out a 10,000-cap Belgian arena at 24."},"Darren Styles":{"ig":"darrenstylesuk","sc":"darren-styles","sp":"2gZzTzeACSwFqkMroVxmnm","ins":"darren-styles","b":"UK happy-hardcore legend turned hardstyle star; co-founded Electric Fox with Da Tweekaz, album SkyDivin'."},"Da Tweekaz":{"ig":"datweekaz","sc":"datweekaz","sp":"6UOk7DmvqlzWmo6gjhZvn6","ins":"da-tweekaz","b":"Norwegian duo Kenth Kvien and Marcus Nordli: euphoric, melodic hardstyle on Dirty Workz, known for pop-flip remixes."},"Lil Texas":{"ig":"liltexas","sc":"liltexas","sp":"76raIy8boaM9sf9gMGXGJ5","ins":"lil-texas","b":"US hardcore DJ famous for 200+ BPM speed; albums Faster and Too Fast, releases on Masters of Hardcore and Afterlife."},"Coop":{"ig":"coopersaver","sc":"coopersaver","ins":"coop","b":"LA DJ/producer Cooper Saver: Far Away warehouse parties, cassette mixtapes, Dublab radio show; remixes on DFA, originals on Permanent Vacation."},"Ana Rova":{"ig":"anarovamusic","sc":"37rx5j9vpro2","ins":"ana-rova","b":"House DJ/producer booked by Insomniac for the neonGARDEN opening slot; warm, groove-first house to start the day."},"I Hate Models":{"ig":"ihatemodels1","sc":"IHATEMODELS","sp":"0KqSULB80ft2H3aFg6kJmN","ins":"i-hate-models","b":"French producer Guillaume Labadie: emotional, brutal industrial techno with trance melodies; releases on ARTS and Perc Trax, album L'Âge Des Métamorphoses."},"VTSS":{"ig":"vtss.pl","sc":"vtss","sp":"0zo109NM3S7CqHpvlXwqEN","ins":"vtss","b":"Polish DJ/producer Martyna Maja, now NYC-based: fast, playful techno with ravey breaks; EDC Las Vegas, Tomorrowland and Coachella."},"horsegiirL":{"ig":"horsegiirl420","sc":"horsegiirl","sp":"0auP293abZeTWwMUi3fZw2","ins":"horsegiirl","b":"Masked German DJ/producer in a horse head: tongue-in-cheek hard techno/trance pop about farm life (\"My Barn My Rules\")."},"Popof":{"ig":"popof_official","sc":"popofofficial","sp":"4f2K0RSYyxP4TUyZu1azYB","ins":"popof","b":"Paris techno veteran and remixer (Depeche Mode, Moby, Chemical Brothers); releases on Cocoon and Hot Creations, runs Form Music."},"Space 92":{"ig":"space92__official","sc":"space92","sp":"6TVdVlY6irsNPkMHT2HkfD","ins":"space-92","b":"French producer, one of techno's best sellers on Beatport: trance-tinged, acid-laced peak-time techno. Here in the Turbulences show with Popof."},"Paul van Dyk":{"ig":"paulvandyk","sc":"paulvandykofficial","sp":"7wU1naftD3lNq7rNsiDvOR","ins":"paul-van-dyk","b":"Berlin trance pioneer since the early 90s (\"For an Angel\"); Grammy-nominated, ex-DJ Mag #1, runs VANDIT Records."},"Andrew Rayel":{"ig":"andrew_rayel","sc":"andrewrayel","ins":"andrew-rayel","b":"Moldovan trance producer Andrei Rata: epic, orchestral trance on Armada; albums Find Your Harmony and MOMENTS, label inHarmony."},"Giuseppe Ottaviani":{"ig":"giuseppeottaviani","sc":"giuseppeottaviani","sp":"5B9q1NRokzWYB7nSgnlHyv","ins":"giuseppe-ottaviani","b":"Italian trance producer (ex-NU NRG) famous for his live-performance sets; Tomorrowland, EDC, album Evolver."},"ALPHA 9":{"ig":"artymusic","sc":"alpha9music","sp":"6ckI88Ggj8DPe0TNAAVkjn","ins":"alpha-9","b":"The progressive-trance alias of Russian-born producer Artem Stoliarov (ARTY): Anjunabeats releases, XS Las Vegas residency, Together FM radio show."},"Hannah Laing":{"ig":"hannahlaingdj","sc":"hannahlaingdj","sp":"1QEd635szhierW6gzRiS1o","ins":"hannah-laing","b":"Dundee DJ/producer of peak-time house and techno; ex-Ibiza resident (DC10, Amnesia), viral \"Murder On The Dancefloor\" bootleg, Radio 1 favourite."},"MaRLo":{"ig":"marlomusic","sc":"marlomusic","sp":"2kd1zg9ZyGG6WjZO2dAsFd","ins":"marlo","b":"Dutch-born Australian trance DJ, once Inthemix's #1 Aussie DJ; runs Altitude events and the Reaching Altitude label (Armada)."},"Supergloss":{"ig":"superglosss","sc":"superglozz","sp":"7uvZrAOASv4qg1VawEFR7Z","ins":"supergloss","b":"German techno DJ, classically trained pianist turned Berlin rave fixture; Berghain, Boiler Room and Fusion since her 2021 debut."},"Daxson":{"ig":"daxsonmusic","sp":"4WwMR8h0vztJLNgiL5ZFqW","ins":"daxson","b":"UK trance DJ Dan Dobson: driving, uplifting trance; Creamfields and Transmission, championed by Markus Schulz, debut album Face the Future."},"Restricted":{"ig":"itsrestricted_","sc":"itsrestricted","sp":"7mx6iGwPF157vXwYcl1DQ3","ins":"restricted","b":"Adelaide hard-dance producer mixing psy, rawstyle, industrial and hardcore; runs REVIVE RECORDS, played EDC Las Vegas."},"Kanine":{"ig":"kanineuk","sc":"kaninednb","ins":"kanine","b":"London drum & bass producer, a leader of the new wave: rolling, dancefloor 174 bpm backed by the scene's biggest names."},"Sota":{"ig":"sotauk","sc":"so_ta","sp":"78UYwUXnotbqcp2NTxjujP","ins":"sota","b":"UK drum & bass DJ/producer with millions of streams, a DNBA award win and sold-out UK tour; bouncy, jump-up leaning DnB."},"Taiki Nulight":{"ig":"taikinulightuk","sc":"taiki-nulight-uk","sp":"4QWmN97HRZya55JvxN3I5a","ins":"taiki-nulight","b":"UK bass house producer blending UK garage, bassline and house; a festival staple on the bass-house circuit."},"Kaku":{"ig":"kakuberry","sc":"djkaku","ins":"kaku","b":"Tokyo-born, Taipei-based DJ/producer raised in San Francisco's scene; runs BSMNT LABS, played Ultra Japan/Korea and Tomorrowland."},"Kikie":{"ig":"djkikie_kie","yt":"@djkikiethailand","ins":"kikie","b":"Thai DJ, Pioneer DJ Thailand champion (2024 Mixing Style runner-up) and 2023 NEXT DIVA award winner."},"Max Styler":{"ig":"maxstyler","sc":"maxstyler","sp":"3NKKngINK1tP6BFy0WOyWk","ins":"max-styler","b":"California house producer with a decade of releases (Dirtybird, Insomniac Records); runs the Nu Moda label, bassy and soulful house."},"Hamdi":{"ig":"hamdimusic","sc":"hamdiofficialmusic","sp":"7vvicoei9BbKpZix8qSeLg","ins":"hamdi","b":"UK producer mixing dubstep, UKG and grime; \"Skanka\" was one of 2022's biggest dubstep tracks; backed by Skrillex and Zeds Dead."},"RØZ":{"ig":"roz.wavvv","sc":"roz-175282464","sp":"0aULg7LximLNhI6lLzxcXI","ins":"roz","b":"Mexican house duo Manolo Cabrera and Hugo Lara: 30M+ streams, sold-out Mexico City shows, openers for deadmau5 and John Summit."},"Osmosis Jones":{"ig":"osmosisjonesinthehouse","sc":"osmosisjones1er","sp":"39vtMUnZETGKSh6MFRSJ7n","ins":"osmosis-jones","b":"Melbourne UK-garage DJ/producer driving Australia's UKG boom; backed by Sammy Virji and Main Phase, runs INTHEHOUSE Records."},"Sickmode":{"ig":"sickmodedj","sp":"5PbgCU02dfdBCAzpOaNmYW","ins":"sickmode","b":"Self-taught Italian hardstyle producer (ex-Malice) known for raw, meme-friendly bangers like \"Klaplongen\" and \"TOO HOT\"."},"Miss Monique":{"ig":"djmissmonique","sc":"alesia-arkusha","ins":"miss-monique","b":"Ukrainian progressive house/melodic techno DJ whose YouTube \"Mind Games\" sets drew millions; founded Siona Records."},"Worship":{"ig":"worshipartists","sc":"worshipartists","ins":"worship","b":"Drum & bass supergroup of Sub Focus, Dimension, Culture Shock and 1991: huge, euphoric DnB from four UK heavyweights."},"Carta":{"ig":"cartaofficial","sc":"cartaofficial","sp":"3MTk6MUbUmV5X0N04N56JF","ins":"carta","b":"Chinese house/big-room DJ who rose through Shanghai residencies; first Chinese DJ in DJ Mag's Top 100."},"Barbara Lago":{"ig":"barbara__lago","sc":"barbaralago","sp":"5MHwARUytljJHQDYzBlyG5","ins":"barbara-lago","b":"Spanish DJ/producer of hard dance and techno; a regular at Hï Ibiza and Insomniac events."},"Adiel":{"ig":"__adiel__","sc":"a-diel","sp":"1yetl1fEx0mE16k164jXvw","ins":"adiel","b":"Italian techno DJ/producer on ara and Stroboscopic Artefacts; collaborator of Donato Dozzy, regular at Berghain and Panorama Bar."},"Annē":{"ig":"anne__gr_","sc":"annemusicofficial","sp":"3OGLZyNTROPbmMMX6oD4Jf","ins":"anne","b":"Greek techno DJ/composer rooted in Detroit and 90s/early-2000s hardgroove; releases on Soma, Hardgroove, Mutual Rytm and NECHTO."},"Noise Mafia":{"ig":"noise_mafia","sc":"noisemafia","sp":"4MiEz25tF9BmzSEU0XKqxS","ins":"noise-mafia","b":"Colombian DJ/producer playing hardgroove: fast, percussive, loop-driven techno with a 90s edge."},"Afem Syko":{"ig":"afemsyko","sc":"afemsyko","sp":"0AI1UbChn1oJGs5JHFkebU","ins":"afem-syko","b":"Berlin DJ/producer from the experimental scene, mixing techno, drum & bass and trance into fast, genre-blurring sets."},"B-Set":{"ig":"suphawichisboat","ins":"b-set","b":"Thai DJ from Bangkok's hip-hop and R&B scene, bringing rap and club edits to the BOOMBOX art car."},"Ex-Dee":{"ig":"tummxd","yt":"channel/UCEJZlGaP5CQZUx3sQflx-MA","ins":"ex-dee","b":"Thai turntablist who represented Thailand at the DMC World DJ Championship Finals in Paris (2024) and reached the IDA World 2025 Party Rocking final."},"Sean Fortune":{"ig":"seanfortune1","sc":"badapemusic","sp":"4UdRZTnBHaQ1e9uzigVr9s","ins":"sean-fortune","b":"Thai drum & bass DJ/producer (releases as Bad Ape), one of the main names in Bangkok's DnB scene."},"BAZERX":{"ig":"bazerx_","sc":"bas-full","ins":"bazerx","b":"Thai DJ/producer moving between bass house, hard techno and trap; known for heavy festival flips (e.g. his Skrillex \"Smoke\" flip)."},"HI3ND":{"ig":"hi3ndpvillians","sc":"hi3nd","sp":"4ghHDRpoRFY61BkEGLHPHV","ins":"hi3nd","b":"Thai DJ/producer playing big-room and trance, with releases on Spotify and SoundCloud."},"Baiyia":{"ig":"djbaiyia_","sc":"7gfb87pfynig","ins":"baiyia","b":"Chinese DJ/producer of hard techno, hardstyle and trance, known for hard remixes of Mandopop and psytrance classics."},"l33":{"ig":"its.l33","sc":"itsl33","sp":"7wO5pqunGUkJCQsJohcteb","ins":"l33","b":"Thai bass-house DJ/producer with releases on Spotify and SoundCloud."},"Siren (TH)":{"ig":"djsiren_","ins":"siren-th","b":"Thai DJ playing open-format sets on the roaming BOOMBOX art car."},"Tini Space":{"ig":"tinispace_","sc":"a-plus-hanoi/tini-space-live","ins":"tini-space","b":"Vietnamese melodic techno DJ/producer from Hanoi's club scene (A Plus Hanoi, Manifestival)."},"GUDFELLA":{"ig":"gudfella","sc":"gudfellaofficial","sp":"3KjZMSSy0BaCVdvL0VABRO","ins":"gudfella","b":"San Diego house producer Kyle Domingo, born in the Philippines; Madeon/Mura Masa-inspired, bouncy melodic house with big festival hooks."},"OMRI.":{"sp":"36jn1T9teX1BHEJYcPoazX","ins":"omri","b":"Tel Aviv DJ/producer Omri Gueta, making independent originals since his teens; part of the \"More than friends\" crew at Drama Klub."},"Alex Wann":{"ig":"alexwannmusic","sc":"alexwann","sp":"6PTNNcLg90Kkl89JcEwKhT","ins":"alex-wann","b":"Paris deep-house producer whose \"Milkshake\" blew up after Keinemusik played it at Brooklyn Mirage; warm, Afro-tinged house."},"Rafael":{"ig":"rafael___music","sc":"rafaelmusic242","sp":"3DHC2ZUVADRKLSmqPcqvc6","ins":"rafael","b":"Israeli tech/minimal house producer behind the \"My City's On Fire\" remix and \"HBFS\"; backed by Jamie Jones, Diplo and Carlita."},"ChaseWest":{"ig":"chasewest","sc":"chase_west","sp":"4770WxUOyJMOJ1CHiZi2d6","ins":"chasewest","b":"US house DJ/producer with punchy, chart-friendly grooves; closes bionicJUNGLE on Saturday."},"LEE:ON":{"ig":"lee_on_official","sc":"dj-leeon81","ins":"leeon","b":"Taiwanese DJ/producer opening the BOOMBOX art car on Saturday."},"NØ Sense":{"ig":"nosense.wubz","sc":"no-sense-681303155","sp":"6nRXlCx0oy7jxmBAVuLefl","ins":"no-sense","b":"Thai DJ/producer of drum & bass, dubstep and trap."},"Certified":{"ig":"certified_v10","ins":"certified","b":"Thai DJ on the BOOMBOX art car."},"Xulalit":{"ig":"xulalit","sc":"xulalit","ins":"xulalit","b":"Thai DJ/producer mixing drum & bass, dubstep, garage and hip-hop; guest on The Blend radio (2026)."},"ELSSS":{"ig":"elsssmusic","sp":"01ozBAYD2rK58gSGsEMMuB","ins":"elsss","b":"Hong Kong hard techno DJ/producer, part of the city's fast-growing hard dance scene."},"Fazad":{"ig":"iamfazad","sc":"iamfazad","sp":"5cUn1wsOyu5ONhWopYYCTL","ins":"fazad","b":"Hong Kong electronic DJ/producer with releases on Spotify and SoundCloud."},"Lisitsyn":{"ig":"Lisitsyn_pro","sc":"djlisitsyn","ins":"lisitsyn","b":"Thailand-based DJ/producer of deep house and melodic techno."},"Yann Lawyer":{"ig":"yannlawyer","ins":"yann-lawyer","b":"Thai electronic DJ/producer."},"Sam Linden":{"ig":"samlinden_dj","sc":"samlinden","ins":"sam-linden","b":"Thai house and tech-house DJ/producer; closes the BOOMBOX art car on Saturday."},"Mr. Sour":{"ig":"mr_sour_22","sc":"mr_sour","ins":"mr-sour","b":"Phuket-based DJ playing deep house, tech house and techno; a Café del Mar Phuket regular (NYE b2b with Ekanan)."},"Sacha Muki":{"ig":"sachamuki","sc":"sacha-muki","sp":"1MdchiZqT48pFR0KgZwO1T","ins":"sacha-muki","b":"Cannes DJ/producer who started at 14, held long London residencies and was resident at BAL DES FOUS; analog, disco/new-wave-tinged house."},"FIFI":{"ig":"sophiaziskin","sc":"sophia-ziskin-693113507","sp":"0G31cfQ16TnAGyi5AZG5qT","ins":"fifi","b":"LA DJ Sophia Ziskin: high-energy sets blending reggaeton, afrobeats, chunky house and pop, shaped by her French-Algerian roots."},"Dean Turnley":{"ig":"dean_turnley","sc":"dean_turnley","sp":"3BcWcwYXVjvLWHMGKsuvsd","ins":"dean-turnley","b":"Melbourne DJ/producer and co-founder of Sundancer; a decade of Detroit- and Chicago-inspired deep house, regular at major Aussie festivals."},"Omar+":{"ig":"omarplus","sc":"omarplus","sp":"06HO1b1nd4kQzRakdZBTSc","ins":"omar","b":"UK house DJ/producer on the Factory 93 neonGARDEN bill."},"Sihk":{"ig":"sihksihk","sc":"sihk66","sp":"0GRYh4b8TJ9LQelJhQuKh6","ins":"sihk","b":"Indonesia's top hard-dance act: high-energy hardstyle with releases on Dutch Master Works, Barong Family, Basscon and mau5trap."},"Anderex":{"ig":"anderex.wav","sc":"anderex","sp":"7wXBtpPB5GFddtz9OeBlPW","ins":"anderex","b":"Australian hardstyle DJ/producer on the Basscon Sunday bill."},"Bella Claxton":{"ig":"bellaclaxton","sc":"bellaclaxton","sp":"2imSh48JkQxpNcJr8ub8A7","ins":"bella-claxton","b":"Australian house DJ/producer."},"Kyle Starkey":{"sc":"kyle_starkey43","sp":"1crvHImsszKXTJr4wsOPhe","ins":"kyle-starkey","b":"UK DJ/producer of house, progressive house and trance."},"Quest":{"ig":"_____quest","sc":"questwax","ins":"quest","b":"Italian house and techno DJ/producer (also on Time Warp LA)."},"Clara Cuvé":{"ig":"clara_cuve","sc":"claracuve","sp":"7daFW9cX9jHmOxZ0PIofRm","ins":"clara-cuve","b":"Munich-born, Berlin-based techno DJ and trained pianist; ex-Rote Sonne resident, mixing fast techno with breakbeat, jungle and hardcore."},"&friends":{"ig":"andfriendssss","sc":"andfriendssss","sp":"0Z7zcsIphrPDnfZj9Ppqw0","bio":"https://www.teamwass.com/music/and-friends/","b":"LA duo behind the &friends parties and Mixmag Brazil cover stars: feel-good, vocal and percussive house built for sunset dancefloors."},"Nakadia":{"ig":"nakadia_music","sc":"nakadia","bio":"https://en.wikipedia.org/wiki/Nakadia","b":"Thai techno pioneer from a village in Isan who moved to Berlin and became one of Asia's most respected techno DJs; mentored by Sven Väth, runs Black Cat in Bangkok."},"PETERBLUE":{"ig":"peter_blue_","sc":"peterblu3","bio":"https://www.insomniac.com/?p=518956","b":"Bogotá-born, Barcelona-based producer fusing club techno with merengue, reggaeton and dembow (\"Diskoteka Amerikana\"); played Hï Ibiza and Fusion."},"Sweetheatt":{"ig":"tarn_djsweetheatt","sc":"kero-tarn-sangkhakorn/sets/hard","ins":"sweetheatt","b":"Thai DJ/producer playing disco, dubstep, house and techno on the BOOMBOX art car."},"Nobiblack":{"ig":"nobiblack_","sc":"nobi-black","ins":"nobiblack","b":"Thai bass and trap DJ/producer known for Thai club mashups."},"Karlie":{"ig":"deejaykarlie","sc":"deejaykarlie","sp":"3DRMPNs23drO22bqK9ceWA","ins":"karlie","b":"Hong Kong DJ/producer Karlie Chui, one of the city's best-known club DJs, moving between house, techno and trance."},"Thanac":{"sc":"thanac","sp":"0uYDJeGDLeB7vrhx1yW4bM","bio":"https://soundcloud.com/thanac","b":"Trance producer (140+ BPM uplifting trance) with releases on Sundance Recordings; opens stereoBLOOM's trance day."},"Genji":{"sc":"bangkokcommunityradio/genji-3rd-may-2025","bio":"https://soundcloud.com/bangkokcommunityradio/genji-3rd-may-2025","b":"Bangkok DJ with sets on Bangkok Community Radio."},"YAO":{"sc":"yaosqrd","ins":"yao","b":"Garage, house and tech-house DJ/producer (YAO²)."},"Bravery":{"sc":"thisisbravery","bio":"https://www.mixgraph.io/artists/bravery","b":"Tech-house/house DJ-producer on the Saturday bill."},"JWP.":{"ig":"jwpsound","sc":"jwpsound","bio":"https://soundcloud.com/jwpsound","b":"Thai techno DJ/producer (also releases as JUIINT & JWP.)."},"Wujackers":{"ig":"wukong","sc":"wukongofficial","sp":"6AtgLd3rwVPep5RSPWRQ1T","bio":"https://open.spotify.com/track/4hGIQWbnx6IDi88FvcnHvC","b":"WUJACKERS is the joint alias of Thai producer WUKONG and Dutch duo Bassjackers, who have released \"Wrong or Right\", \"Rave Baby\" and \"Blow Your Whistle\" together: big-room EDM with Thai flavour."},"Anti Headliner":{"sc":"1900hn/anti-headliner-1900-special","ins":"anti-headliner","b":"Vietnamese hard dance / hard techno DJ, resident of Hanoi's 1900 club."},"Ekanan":{"sc":"eli_cicada/nye-24-m4a","bio":"https://soundcloud.com/eli_cicada/nye-24-m4a","b":"Phuket melodic house DJ and Café del Mar Phuket regular; opens bionicJUNGLE on Saturday."},"Juntaro":{"ig":"juntarofp","spl":"37i9dQZF1E4FgorUKIYE8H","bio":"https://www.beatport.com/artist/juntaro/501402","b":"Tech-house producer with releases on Catch & Release, TMRW Music, Goodside and Retail Records (\"Paranoia\", \"Satisfied\", \"This Is How We Get It\")."},"Oxyboy":{"sc":"bangkokcommunityradio/oxyboy-15th-june-2025-bangkok-community-radio","bio":"https://soundcloud.com/bangkokcommunityradio/oxyboy-15th-june-2025-bangkok-community-radio","b":"Bangkok DJ with sets on Bangkok Community Radio."},"Jojoh":{"ig":"jojoh.exists","sc":"jojohexists","ins":"jojoh","b":"Thai drum & bass DJ/producer."},"Thanawisut Yotmek":{"ig":"thanawisutyotmek","sc":"sunnyburns","ins":"thanawisut-yotmek","b":"Thai future bass and trap DJ/producer on the BOOMBOX art car."},"Brenda":{"ig":"bbrendxx","lu":"https://soundcloud.app.goo.gl/B22u6rV7Ngzo55VZ7","ins":"brenda","b":"Thai DJ/producer of hard and melodic techno, closing the BOOMBOX art car on Sunday."},"Pnny Collective":{"sc":"pnnycollective","bio":"https://thebeatbali.com/features/pnny","b":"Bali crew (Gilang, Dubwill, Alex Verdacchi and friends) behind PNNY's disco, house and hip-hop nights; their Boiler Room Bali set put them on the map."},"Hanky":{"ig":"dj.hanky","sc":"djhanky","b":"Opens kineticFIELD on Friday. A local booking with no verified public profile found.","unc":1},"Nghtshift":{"sp":"6o2wzeOpMbt4wsETEY1AHH","b":"Opens circuitGROUNDS on Friday. A local booking with no verified public profile found.","unc":1},"Kamiko":{"sp":"1HMVEygYUNKpbWTcXXTw4i","b":"Opens circuitGROUNDS on Saturday. A local booking with no verified public profile found.","unc":1},"Jaidee":{"sc":"jaidee-878121026","b":"Local opener for circuitGROUNDS. No verified public profile found.","unc":1},"SundaySundae":{"ig":"sundaesundae.collectif","b":"Local opener on Sunday. No verified public profile found.","unc":1},"Guide":{"b":"Opens stereoBLOOM on Friday. A local booking with no verified public profile found."},"Am Not Joy":{"b":"Local opener. No verified public profile found."},"NOON":{"b":"Local opener. No verified public profile found."}};
+const INSOMNIAC={'Sweetheatt':'sweetheatt','Karlie':'karlie','Nobiblack':'nobiblack','Jojoh':'jojoh','YAO':'yao','Thanawisut Yotmek':'thanawisut-yotmek','Anti Headliner':'anti-headliner','Brenda':'brenda','ELSSS':'elsss','Xulalit':'xulalit','Certified':'certified','Fazad':'fazad','Yann Lawyer':'yann-lawyer','B-Set':'b-set','Ex-Dee':'ex-dee','Sam Linden':'sam-linden','BAZERX':'bazerx','HI3ND':'hi3nd','Siren (TH)':'siren-th','Sacha Muki':'sacha-muki','NØ Sense':'no-sense','LEE:ON':'leeon','Lisitsyn':'lisitsyn','Baiyia':'baiyia','l33':'l33','Tini Space':'tini-space','Sean Fortune':'sean-fortune','Ana Rova':'ana-rova','Baggi':'baggi','Coop':'coop','Kikie':'kikie','Kaku':'kaku','Sota':'sota','Restricted':'restricted','Supergloss':'supergloss','GUDFELLA':'gudfella','OMRI.':'omri','Rafael':'rafael','ChaseWest':'chasewest','Osmosis Jones':'osmosis-jones','RØZ':'roz','Mr. Sour':'mr-sour','FIFI':'fifi','Dean Turnley':'dean-turnley','Omar+':'omar','Sihk':'sihk','Anderex':'anderex','Bella Claxton':'bella-claxton','Kyle Starkey':'kyle-starkey','Quest':'quest','Noise Mafia':'noise-mafia','Afem Syko':'afem-syko','Annē':'anne','SABAI':'sabai','Peekaboo':'peekaboo','Hamdi':'hamdi','Sickmode':'sickmode','Kanine':'kanine','Taiki Nulight':'taiki-nulight','Alex Wann':'alex-wann','Jackie Hollander':'jackie-hollander','OMNOM':'omnom','Max Styler':'max-styler','Daxson':'daxson','MaRLo':'marlo','Clara Cuvé':'clara-cuve','Carta':'carta'};
+function artistParts(name){
+  if(name.startsWith('Leveltronics')) return ['Subtronics','Level Up'];
+  if(name.startsWith('Space 92')) return ['Space 92','Popof'];
+  return name.replace(/\s*\((Sunset Set|Hybrid DJ Set|Hardstyle Set|TH)\)/,m=>m.includes('TH')?m:'').split(/\s+B2B\s+/i).map(t=>t.trim());
+}
+function linksHTML(x){
+  const A_=(u,t)=>`<a href="${u}" target="_blank" rel="noopener">${t}</a>`;
+  return artistParts(x.name).map(n=>{ const L=LINKS[n]||{}; let o='';
+    if(L.ig) o+=A_('https://www.instagram.com/'+L.ig+'/','📷 @'+esc(L.ig));
+    if(L.sc) o+=A_('https://soundcloud.com/'+L.sc,'🎧 SoundCloud');
+    if(L.sp) o+=A_('https://open.spotify.com/artist/'+L.sp,'🟢 Spotify');
+    if(L.spl) o+=A_('https://open.spotify.com/playlist/'+L.spl,'🟢 Spotify radio');
+    if(L.yt) o+=A_('https://www.youtube.com/'+L.yt,'▶️ YouTube');
+    if(L.lu) o+=A_(L.lu,'🎧 Listen');
+    const bioU=L.ins?'https://www.insomniac.com/music/artists/'+L.ins+'/':(L.bio||'https://press.insomniac.com/blog/edc-thailand-announces-artist-lineup-for-december-2026-edition');
+    o+=A_(bioU,'📄 Bio');
+    const none=!(L.ig||L.sc||L.sp||L.spl||L.yt||L.lu);
+    return `<div class="abio"><div class="alinks"><b>${esc(n)}</b>${L.unc?'<span class="uncon">best match, unconfirmed</span>':''}${none?'<span class="uncon">no public profile found</span>':''}</div>${L.b?`<div class="abt">${esc(L.b)}</div>`:''}<div class="alinks">${o}</div></div>`; }).join('');
+}
+let INFO={};
+function renderInfo(){
+  const ic=(i,h,b,unc)=>`<div class="icard"><div class="h"><span class="i">${i}</span>${h}${unc?'<span class="uncon">unconfirmed</span>':''}</div>${b}</div>`;
+  const SEC={}; let o='<div class="cards">';
+  o+=ic('🎆','Fireworks','EDC traditionally fires pyro and fireworks over <b>kineticFIELD</b> during the closing headliner: Charlotte de Witte (Fri ~11 PM–12:30), Martin Garrix (Sat ~11:12 PM–12:32), DJ Snake (Sun ~11:17 PM–12:32). No timed schedule has been published.',true);
+  o+=ic('🌅','Sunset ~6:20 PM','Marked as an orange line on the grid. Saturday\'s <b>Subtronics Sunset Set</b> (6:30–7:30 PM, kineticFIELD) is built around it.');
+  o+=ic('🎛️','Special sets','WhoMadeWho <b>Hybrid DJ Set</b> (Fri), Space 92 x Popof <b>Turbulences</b> (Sat), Subtronics <b>Sunset Set</b> (Sat), Showtek <b>Hardstyle Set</b> (Sun), Leveltronics and Green Velvet B2B Steve Angello.');
+  o+=ic('🏷️','Stage takeovers','Factory 93 runs neonGARDEN all weekend. Bassrush (Fri, likely circuitGROUNDS), Insomniac Records (Fri), Dreamstate trance (Sat) and Basscon hardstyle (Sun, likely stereoBLOOM). "~" in a header means the stage was inferred from the bookings.');
+  o+=ic('🚚','BOOMBOX art car','BOOMBOX is a mobile art car that moves through the crowd, so its "stage" location changes during the night.');
+  o+='</div>'; SEC.specials=['🎆 Specials','<h3>🎆 Specials &amp; stages</h3>'+o]; o='<div class="cards">';
+  o+=ic('🎡','Rides &amp; areas','VIP Ferris wheel, Kandi Casino (Downtown EDC), Binary Beach, Beauty Bar, carnival rides, art installations and roaming Funkdafied Freaks performers.');
+  o+=ic('📍','Rhythm Park','Laguna / Cherngtalay, near Bang Tao Beach, about 30–40 min from Phuket Airport. Thu 17 Dec: Hotel EDC Beach Party at XANA Beach Club (separate ticket). Gates ~3 PM, music until ~12:30 AM.');
+  o+='</div>'; SEC.venue=['🎡 Venue','<h3>🎡 Venue</h3>'+o]; o='<div class="cards">';
+  o+=ic('🪪','Entry','Age 20+. Bring your <b>original physical passport</b> (Thai ID for residents). Copies and digital IDs are refused. Bags and body scanners at the gate.');
+  o+=ic('🚫','No re-entry','Your wristband is scanned once a day. If you leave, you\'re out until the next day.');
+  o+=ic('💳','Cashless','NFC wristband (register before you go). Pay by card or phone. Cash can be swapped for a prepaid card on site.');
+  o+=ic('🎒','Bag rules','One bag, max 30 × 15 × 30 cm, single compartment. Hydration packs must be empty. No vapes, drones, outside food or drink, OTC meds, pro cameras, glass, aerosols, lasers, umbrellas, or totems over 3 m.');
+  o+=ic('💧','Water','Refill stations inside. Bring an empty bottle or hydration pack. It\'s ~31 °C in the afternoon.');
+  o+='</div>'; SEC.entry=['🪪 Entry &amp; rules','<h3>🪪 Entry &amp; rules</h3>'+o]; o='<div class="cards">';
+  o+=ic('🚌','Shuttles','3-day ticket holders only (฿1,800). Stops: airport, Kamala Market, Jungceylon (Patong), NH Boat Lagoon, Central Floresta, Sanamchai Stadium. Returns run 11 PM–2 AM. Single-day holders use Grab/Bolt; expect surge pricing at close.');
+  o+=ic('🌧️','Weather','About 31 °C afternoon, 24 °C at midnight, possible showers. Rain or shine. Pack a thin rain layer, earplugs and a power bank.');
+  o+='</div>'; SEC.travel=['🚌 Travel &amp; weather','<h3>🚌 Travel &amp; weather</h3>'+o];
+  o=`<h3>🔑 Legend</h3><div class="legend">`;
+  o+=`<div><span class="k"><span class="thaiflag">🇹🇭 ไทย</span></span>Thai artist (gold card)</div>`;
+  o+=`<div><span class="k"><span class="thaiflag likely">🇹🇭</span></span>Likely Thai, not verified (dashed gold)</div>`;
+  o+=`<div><span class="k">🇬🇧</span>Artist nationality</div><div><span class="k unk">🌐</span>Nationality not verified</div>`;
+  for(const k in SPECIAL_ICONS){ if(k==='closer') continue; const s=SPECIAL_ICONS[k]; o+=`<div><span class="k">${s.i}</span>${s.n}${s.unconfirmed?'<span class="uncon">unconfirmed</span>':''}</div>`; }
+  o+=`<div><span class="k">🏷️</span>Stage takeover / host (~ = inferred)</div>`;
+  o+=`<div><span class="k" style="color:var(--fav)">♥</span>Favorite</div>`;
+  o+=`<div><span class="k"><svg width="30" height="14"><path d="M1,11 L9,11 C15,11 15,3 21,3 L29,3" stroke="#59f29a" stroke-width="3" fill="none"/></svg></span>Route line (forks = parallel options, then rejoins)</div>`;
+  o+=`<div><span class="k"><span class="sa" style="width:22px;height:20px;font-family:Georgia;font-style:italic">i</span></span>Set details</div>`;
+  o+=`<div><span class="k"><span class="sa" style="width:22px;height:20px">♡</span></span>Favorite</div>`;
+  o+=`<div><span class="k"><span class="sa" style="width:22px;height:20px;background:#59f29a;color:#111">${PATH_SVG}</span></span>Add/remove in your default route</div>`;
+  o+=`<div><span class="k"><span class="sa" style="width:22px;height:20px">＋</span></span>Pick which routes a set is in</div>`;
+  o+=`<div><span class="k" style="color:#3ee08f">▮</span>Compare: all routes together</div>`;
+  o+=`<div><span class="k" style="color:#ffb020">▮</span>Compare: some routes together</div>`;
+  o+=`<div><span class="k" style="color:var(--ok)">▢</span>Playing now (green outline)</div>`;
+  o+=`<div><span class="k" style="color:var(--fav)">━</span>NOW line (Phuket time)</div>`;
+  o+=`<div><span class="k" style="color:#ffb55a">━</span>Sunset ~6:20 PM</div>`;
+  o+=`<div><span class="k tier">★★★★</span>Headliner</div><div><span class="k tier">★★★</span>Major act</div><div><span class="k tier">★★</span>Notable</div><div><span class="k tier">★</span>Support / local</div>`;
+  for(const st of STAGES) o+=`<div><span class="k" style="color:${st.c}">●</span>${st.name}</div>`;
+  o+='</div>'; SEC.legend=['🔑 Legend',o];
+  o=`<h3>ℹ️ About this file</h3><p class="note">Set times are transcribed from the published EDC Thailand 2026 set-time graphics (18–20 Dec) and can change; check the official EDC Thailand app on the day. Sunday's Noise Mafia B2B Supergloss end time was unreadable (shown as 10:30 PM). Bios, nationalities, genres and popularity tiers are Claude's best knowledge: acts marked 🌐 or "likely" weren't verified. Works fully offline. Favorites and routes are saved on this phone; use <b>💾 Save</b> (top right) to bake them into a new file.</p>${creditHTML()}`; SEC.about=['ℹ️ About',o];
+  SEC.venue=['🎡 Venue, rules &amp; about', SEC.venue[1].replace('<h3>🎡 Venue</h3>','<h3>🎡 Venue</h3>')+SEC.entry[1]+SEC.about[1]];
+  SEC.travel=['🚌 Travel &amp; weather', travelHTML()];
+  SEC.legend=['🔑 Legend &amp; specials', SEC.legend[1]+SEC.specials[1]+genreGuideHTML()]; delete SEC.specials;
+  delete SEC.entry; delete SEC.about;
+  INFO=SEC;
+  document.getElementById('legbar').innerHTML=['legend','travel','venue'].map(k=>`<button data-info="${k}">${SEC[k][0]}</button>`).join('');
+}
+
+/* ---------------- sheet (set details) ---------------- */
+function openSheet(html){ const sh=document.getElementById('sheet'); sh.innerHTML='<button class="x" data-act="close">✕</button>'+html; sh.classList.add('show'); document.getElementById('scrim').classList.add('show'); sh.scrollTop=0; }
+function closeSheet(){ document.getElementById('sheet').classList.remove('show'); document.getElementById('scrim').classList.remove('show'); }
+function showSet(id){
+  const x=SETS.find(z=>z.id===id); const st=stageById(x.stage); const d=DAYS.find(z=>z.id===x.day); const fav=S.favs.includes(x.id);
+  const clashes=S.routes.map(r=>({r,c:SETS.filter(z=>z.day===x.day&&z.id!==x.id&&r.sets.includes(z.id)&&z.s<x.e&&z.e>x.s)})).filter(o=>o.c.length);
+  const host=(HOSTS[x.day]||{})[x.stage];
+  const natl = x.thai ? `<span class="thaiflag${x.thai==='likely'?' likely':''}">🇹🇭 ไทย</span> ${x.thai==='likely'?'Likely Thai (not verified)':'Thailand'}`
+    : (x.c.length? [...new Set(x.c)].map(c=>flagEmoji(c)+' '+COUNTRY_NAMES[c]).join(' · ') : '🌐 Nationality not verified');
+  let h=`<h3>${esc(x.name)}</h3>
+   <div class="kv"><span class="pill stage" style="--sc:${st.c}">${st.name}</span><span class="pill">${d.long}</span><span class="pill">${fmt(x.s)} – ${fmt(x.e)} · ${x.e-x.s} min</span></div>
+   <div class="kv"><span class="pill">${natl}</span>${x.g.map(g=>`<span class="pill" style="border-color:${GENRES[g].c};color:${GENRES[g].c}">${GENRES[g].n}${x.gInferred?' (stage)':''}</span>`).join('')}<span class="pill">${tierHTML(x.t)} ${TIERS[x.t]}</span></div>
+   <p>${x.d?esc(x.d):'<i style="color:var(--dim)">No verified bio available offline. This looks like a supporting or local act. Genre is inferred from the stage\'s programming.</i>'}</p>`;
+  h+=`<div class="gdesc">${x.g.map(g=>`<div><span class="gch" style="--gc:${GENRES[g].c}">${GENRES[g].n}</span> ${GENRE_INFO[g]||''}</div>`).join('')}</div>`;
+  h+=`<div class="linkbox">${linksHTML(x)}<div class="tmut" style="font-size:10.5px">Links need a connection. Handles and links checked against each artist's Insomniac profile or their own pages, Dec 2026.</div></div>`;
+  { const info=A[x.name]||{}; if(info.src) h+=`<p style="font-size:11px;color:var(--mute);margin:2px 0">Origin & genre checked: ${esc(info.src)}</p>`; }
+  if(host) h+=`<p style="font-size:12.5px">${x.stage==='bb'?'🚚':'🏷️'} ${x.stage==='bb'?'BOOMBOX is a roaming art car; follow the sound.':'Stage host: <b>'+esc(host.t)+'</b>'+(host.sure?'':' (inferred)')}</p>`;
+  if(x.sp.length) h+=`<div style="font-size:12.5px">${x.sp.map(p=>`<div>${SPECIAL_ICONS[p].i} ${SPECIAL_ICONS[p].n}${SPECIAL_ICONS[p].unconfirmed?' <span class="uncon">unconfirmed</span>':''}</div>`).join('')}</div>`;
+  for(const o of clashes) h+=`<p style="color:var(--warn);font-size:12.5px;margin:4px 0">⚠ Overlaps <b style="color:${o.r.color}">${esc(o.r.name)}</b>: ${o.c.map(c=>esc(c.name)+' ('+stageById(c.stage).short+' '+fmtS(c.s)+'–'+fmtS(c.e)+')').join(', ')}</p>`;
+  const before=SETS.filter(z=>z.day===x.day&&z.stage===x.stage&&z.e<=x.s).pop(), after=SETS.filter(z=>z.day===x.day&&z.stage===x.stage&&z.s>=x.e)[0];
+  h+=`<p style="font-size:12px;color:var(--dim)">${before?'Before: '+esc(before.name)+' · ':''}${after?'After: '+esc(after.name):'Stage closer'}</p>`;
+  h+=`<div class="row"><button class="btn" style="${fav?'background:var(--fav);border-color:var(--fav)':''}" data-fav="${x.id}" data-keep="1">${fav?'♥ Favorited':'♡ Favorite'}</button></div>`;
+  h+=`<h4 style="margin:12px 0 2px;font-size:12px;color:var(--dim);text-transform:uppercase;letter-spacing:.8px">Add to routes</h4>`;
+  h+=S.routes.map(r=>{ const on=r.sets.includes(x.id); return `<button class="rtoggle${on?' on':''}" style="--rc:${r.color}" data-toggle="${x.id}" data-r="${r.id}" data-keep="1"><span style="color:${r.color}">●</span> ${esc(r.name)} <span style="color:var(--dim);font-weight:500;font-size:11px">${r.sets.length} sets</span><span class="ck">${on?'✓':'＋'}</span></button>`; }).join('');
+  h+=`<button class="btn small" data-act="newroute" data-forset="${x.id}" style="margin-top:4px">＋ New route with this set</button>`;
+  openSheet(h);
+}
+function showWalk(){
+  let h=`<h3>🚶 Walking times</h3><p style="font-size:12.5px">Estimated minutes between stages at a normal pace. These are guesses, since no official distances exist. Adjust once you know the site. The crowd factor scales every leg (late-night crowds at kineticFIELD can double a walk).</p>
+  <div class="row"><label>Crowd factor <b id="cfv">×${S.crowd}</b></label><input type="range" id="crowd" min="1" max="2.5" step="0.1" value="${S.crowd}" style="flex:1"></div>
+  <div style="overflow:auto"><table class="walktbl"><tr><th></th>${STAGES.map(s=>`<th style="color:${s.c}">${s.short}</th>`).join('')}</tr>`;
+  STAGES.forEach((a,i)=>{ h+=`<tr><th style="color:${a.c}">${a.short}</th>`;
+    STAGES.forEach((b,j)=>{ if(j<=i){ h+=`<td>${j===i?'–':''}</td>`; return; }
+      const k=a.id+'-'+b.id; const v=S.walk[k]!=null?S.walk[k]:WALK_DEFAULT[k];
+      h+=`<td><input type="number" min="0" max="40" data-walk="${k}" value="${v}"></td>`; });
+    h+='</tr>'; });
+  h+=`</table></div><div class="row"><button class="btn small" data-act="walkreset">Reset to defaults</button><button class="btn small prim" data-act="close">Done</button></div>`;
+  openSheet(h);
+}
+
+/* ---------------- save copy ---------------- */
+function saveCopy(){
+  save();
+  const json=JSON.stringify(S).replace(/</g,'\\u003c');
+  const html=PRISTINE.replace(/(<script id="saved-state" type="application\/json">)[\s\S]*?(<\/script>)/, (_,a,b)=>a+json+b);
+  const blob=new Blob([html],{type:'text/html'});
+  const a=document.createElement('a'); const d=new Date();
+  a.download=`edc-thailand-2026-my-route-${d.getMonth()+1}-${d.getDate()}-${d.getHours()}${String(d.getMinutes()).padStart(2,'0')}.html`;
+  a.href=URL.createObjectURL(blob); document.body.appendChild(a); a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1500);
+  toast('💾 Saved a copy with '+S.routes.length+' routes and '+S.favs.length+' favorites to Downloads');
+}
+function toast(t){ const el=document.getElementById('toast'); el.textContent=t; el.classList.add('show'); clearTimeout(toast._t); toast._t=setTimeout(()=>el.classList.remove('show'),2600); }
+
+/* ---------------- controls ---------------- */
+function chips(el,items,key,colorOf){
+  el.innerHTML=items.map(([v,l])=>`<button class="chip${S[key].includes(v)?' on':''}" data-chip="${key}" data-v="${v}" style="--c:${colorOf?colorOf(v):'#cfc8ff'}">${l}</button>`).join('');
+}
+function renderControls(){
+  document.getElementById('days').innerHTML=[...DAYS.map(d=>[d.id,d.label]),['all','All 3']].map(([v,l])=>`<button data-day="${v}" class="${S.day===v?'on':''}">${l}</button>`).join('');
+  document.querySelectorAll('#views button').forEach(b=>b.classList.toggle('on',b.dataset.v===S.view));
+  document.getElementById('groupby').innerHTML=[['stage','Stage'],['time','Time'],['genre','Genre'],['tier','Popularity'],['country','Country']].map(([v,l])=>`<button data-gb="${v}" class="${S.groupby===v?'on':''}">${l}</button>`).join('');
+  chips(document.getElementById('fstage'),STAGES.map(s=>[s.id,s.name]),'stages',v=>stageById(v).hex);
+  chips(document.getElementById('fgenre'),Object.entries(GENRES).map(([k,g])=>[k,g.n]),'genres',v=>GENRES[v].c);
+  chips(document.getElementById('ftier'),Object.entries(TIERS).map(([k,n])=>[k,'★'.repeat(5-k)+' '+n]),'tiers',()=>'#ffcf4a');
+  chips(document.getElementById('fquick'),[['thai','🇹🇭 Thai artists'],['fav','♥ Favorites'],['route','🧭 In any route'],['special','🎆 Specials only'],['known','📝 With bio']],'quick',v=>v==='thai'?'#ffcf4a':v==='fav'?'#ff4fa3':'#cfc8ff');
+  chips(document.getElementById('fdisp'),[['desc','Show bios in list'],['big','Larger text']],'disp');
+  document.getElementById('dev').value=S.dev;
+  document.getElementById('rlpos').innerHTML=[['top','Top'],['bottom','Bottom']].map(([v,l])=>`<button data-rlpos="${v}" class="${(S.rlpos||'top')===v?'on':''}">${l}</button>`).join('');
+  document.body.classList.toggle('rl-bottom',S.rlpos==='bottom');
+  document.getElementById('tapact').innerHTML=[['route','Add to route'],['fav','Favorite'],['details','Details'],['none','Nothing']].map(([v,l])=>`<button data-tap="${v}" class="${S.tap===v?'on':''}">${l}</button>`).join('');
+  document.getElementById('defr').innerHTML=S.routes.map(r=>`<button class="chip${r.id===defRoute().id?' on':''}" data-defr="${r.id}" style="--c:${r.color}">${esc(r.name)}</button>`).join('');
+  document.getElementById('showr').innerHTML=`<button class="chip${!S.show.length?' on':''}" data-showall="1">All</button>`+S.routes.map(r=>`<button class="chip${S.show.includes(r.id)?' on':''}" data-showr="${r.id}" style="--c:${r.color}">${esc(r.name)}</button>`).join('');
+  document.getElementById('layout').innerHTML=[['rows','Stage rows ↔'],['cols','Stage columns ↕']].map(([v,l])=>`<button data-layout="${v}" class="${S.layout===v?'on':''}">${l}</button>`).join('');
+  document.getElementById('zoom').innerHTML=[[0.75,'S'],[1,'M'],[1.35,'L'],[1.75,'XL']].map(([v,l])=>`<button data-zoom="${v}" class="${(S.zoom||1)==v?'on':''}">${l}</button>`).join('');
+  document.getElementById('days').innerHTML=[...DAYS.map(d=>[d.id,d.label]),['all','All']].map(([v,l])=>`<button data-day="${v}" class="${S.day===v?'on':''}">${l}</button>`).join('');
+  const n=activeFilterCount(); const b=document.getElementById('fcount'); b.hidden=!n; b.textContent=n+' filter'+(n>1?'s':'');
+  if(document.activeElement!==document.getElementById('q')) document.getElementById('q').value=S.q;
+}
+function liveBar(){
+  const now=bkkNow(), el=document.getElementById('livebar');
+  if(!now||now.m<T0-60||now.m>T1){ el.classList.remove('show'); return; }
+  const today=SETS.filter(x=>x.day===now.day);
+  const R=curRoute(); const on=today.filter(x=>now.m>=x.s&&now.m<x.e&&R.sets.includes(x.id));
+  const next=today.filter(x=>x.s>now.m&&R.sets.includes(x.id)).sort((a,b)=>a.s-b.s)[0];
+  let t=`<b>LIVE · ${fmt(now.m)}</b> `;
+  t+= on.length? `▶ ${on.map(x=>esc(x.name)+' @ '+stageById(x.stage).short).join(', ')} ` : '';
+  t+= next? `· Next on ${esc(R.name)}: ${esc(next.name)} ${fmtS(next.s)} @ ${stageById(next.stage).short} (in ${next.s-now.m} min)` : (on.length?'':'Open 🧭 Routes to plan the night.');
+  el.innerHTML=t; el.classList.add('show');
+}
+function render(){
+  applyDevice(); renderControls();
+  const m=document.getElementById('main');
+  document.body.classList.toggle('v-grid',S.view==='grid'&&S.layout==='rows');
+  liveBar();
+  m.innerHTML = S.view==='grid'?(S.layout==='rows'?renderGridRows():renderGrid()):S.view==='list'?renderList():renderPlan();
+  if(S.view==='grid') requestAnimationFrame(drawRouteLines);
+  if(S.view==='grid'&&S.layout==='rows'&&S.day==='all'){ const g=document.querySelector('.gridwrap.rows'), c=g&&g.querySelector('.rcorner');
+    if(g&&c){ const upd=()=>{ const {p}=hppm(); const i=Math.min(2,Math.max(0,Math.floor((g.scrollLeft/p+60)/(T1-T0+40)))); c.innerHTML='<b style="color:var(--gold)">'+DAYS[i].label+'</b>'; }; g.addEventListener('scroll',upd,{passive:true}); upd(); } }
+}
+function rerenderKeepScroll(){ const w=[...document.querySelectorAll('.gridwrap,.cmpwrap')].map(g=>[g.scrollLeft,g.scrollTop]); const y=window.scrollY; render(); window.scrollTo(0,y); document.querySelectorAll('.gridwrap,.cmpwrap').forEach((g,i)=>{ if(w[i]){g.scrollLeft=w[i][0];g.scrollTop=w[i][1];} }); }
+
+function tapRoute(id){ const R=defRoute(); const added=toggleInRoute(R.id,id); rerenderKeepScroll();
+  const x=SETS.find(z=>z.id===id); toast((added?'＋ ':'− ')+x.name+(added?' → ':' ✕ ')+R.name); }
+function showRoutePicker(id){ const x=SETS.find(z=>z.id===id);
+  let h=`<h3 style="font-size:16px">${esc(x.name)}</h3><p style="font-size:12px;color:var(--dim);margin:2px 0 8px">${stageById(x.stage).name} · ${fmtS(x.s)}–${fmtS(x.e)} — tick every route it belongs to</p><div class="rpicker">`;
+  h+=S.routes.map(r=>{ const on=r.sets.includes(x.id); return `<button class="rtoggle${on?' on':''}" style="--rc:${r.color}" data-toggle="${x.id}" data-r="${r.id}" data-pick="1"><span style="color:${r.color}">●</span> ${esc(r.name)}${r.id===defRoute().id?' <span style="color:var(--dim);font-size:11px;font-weight:500">default</span>':''}<span class="ck">${on?'✓':'＋'}</span></button>`; }).join('');
+  h+=`</div><div class="row"><button class="btn small" data-act="newroute" data-forset="${x.id}">＋ New route</button><span style="flex:1"></span><button class="btn small" data-sinfo="${x.id}">ⓘ Details</button><button class="btn small prim" data-act="close">Done</button></div>`;
+  openSheet(h); }
+function toggleInRoute(rid,id){ const r=S.routes.find(z=>z.id===rid); if(!r) return; const i=r.sets.indexOf(id); if(i>=0) r.sets.splice(i,1); else r.sets.push(id); save(); return i<0; }
+function sheetPrompt(title,label,val,act,extra){ openSheet(`<h3>${title}</h3><p style="font-size:12.5px">${label}</p>${act==='doimport'?`<textarea class="code" id="pin" placeholder="EDC26|Name|#color|fri-kf-4,...">${esc(val)}</textarea>`:`<input class="txt" id="pin" value="${esc(val)}" maxlength="40">`}${extra||''}<div class="row"><button class="btn small prim" data-act="${act}">OK</button><button class="btn small" data-act="close">Cancel</button></div>`); setTimeout(()=>{const i=document.getElementById('pin'); i&&i.focus();},250); }
+document.addEventListener('click',e=>{
+  if(!e.target.closest('#spanel,#setbtn')) toggleSettings(false);
+  const t=e.target.closest('[data-smode],[data-rlpos],[data-rcolor],[data-rdash],[data-sinfo],[data-path],[data-plus],[data-tap],[data-defr],[data-showr],[data-showall],[data-info],[data-layout],[data-zoom],[data-fav],[data-toggle],[data-route],[data-cmp],[data-pview],[data-act],[data-id],[data-day],[data-gb],[data-chip],#views button');
+  if(!t) return;
+  if(t.dataset.info){ openSheet(INFO[t.dataset.info][1]); return; }
+  if(t.dataset.smode){ SHARE_MODE=t.dataset.smode; showShare(); return; }
+  if(t.dataset.rcolor){ curRoute().color=t.dataset.rcolor; save(); rerenderKeepScroll(); showStyle(); return; }
+  if(t.dataset.rdash){ curRoute().dash=t.dataset.rdash; save(); rerenderKeepScroll(); showStyle(); return; }
+  if(t.dataset.sinfo){ e.stopPropagation(); showSet(t.dataset.sinfo); return; }
+  if(t.dataset.path){ e.stopPropagation(); tapRoute(t.dataset.path); return; }
+  if(t.dataset.plus){ e.stopPropagation(); showRoutePicker(t.dataset.plus); return; }
+  if(t.dataset.tap){ S.tap=t.dataset.tap; save(); renderControls(); return; }
+  if(t.dataset.rlpos){ S.rlpos=t.dataset.rlpos; save(); renderControls(); rerenderKeepScroll(); return; }
+  if(t.dataset.defr){ S.defR=t.dataset.defr; save(); rerenderKeepScroll(); return; }
+  if(t.dataset.showall){ S.show=[]; save(); rerenderKeepScroll(); return; }
+  if(t.dataset.showr){ const i=S.show.indexOf(t.dataset.showr); if(i>=0) S.show.splice(i,1); else S.show.push(t.dataset.showr); if(S.show.length===S.routes.length) S.show=[]; save(); rerenderKeepScroll(); return; }
+  if(t.dataset.layout){ S.layout=t.dataset.layout; save(); render(); return; }
+  if(t.dataset.zoom){ S.zoom=parseFloat(t.dataset.zoom); save(); rerenderKeepScroll(); return; }
+  if(t.dataset.fav){ e.stopPropagation(); const id=t.dataset.fav, i=S.favs.indexOf(id);
+    if(i>=0) S.favs.splice(i,1); else S.favs.push(id); save(); rerenderKeepScroll(); toast(i>=0?'Removed from favorites':'♥ Favorited');
+    if(t.dataset.keep) showSet(id); return; }
+  if(t.dataset.toggle){ e.stopPropagation(); const r=S.routes.find(z=>z.id===t.dataset.r); const added=toggleInRoute(t.dataset.r,t.dataset.toggle);
+    rerenderKeepScroll(); toast((added?'Added to ':'Removed from ')+(r?r.name:'route')); if(t.dataset.pick) showRoutePicker(t.dataset.toggle); else if(t.dataset.keep) showSet(t.dataset.toggle); return; }
+  if(t.dataset.route){ S.cur=t.dataset.route; S.pview='detail'; save(); render(); return; }
+  if(t.dataset.cmp){ const i=S.cmp.indexOf(t.dataset.cmp); if(i>=0) S.cmp.splice(i,1); else S.cmp.push(t.dataset.cmp); save(); render(); return; }
+  if(t.dataset.pview){ S.pview=t.dataset.pview; save(); render(); return; }
+  if(t.dataset.act){ const a=t.dataset.act, R=curRoute(), pin=()=>{const i=document.getElementById('pin'); return i?i.value.trim():'';};
+    if(a==='close') closeSheet(); else if(a==='walkset') showWalk(); else if(a==='savecopy') saveCopy();
+    else if(a==='appupdate') applyUpdate(); else if(a==='updlater') document.getElementById('updbar').hidden=true;
+    else if(a==='appcheck') checkUpdate(); else if(a==='importfile'){ toggleSettings(false); document.getElementById('impfile').click(); }
+    else if(a==='walkreset'){ S.walk={}; save(); showWalk(); render(); }
+    else if(a==='share'){ copyText(routeText()); }
+    else if(a==='rstyle'){ showStyle(); }
+    else if(a==='docopy'){ const b=document.getElementById('sharebox'); copyText(b?b.value:routeText()); }
+    else if(a==='newroute'){ sheetPrompt('＋ New route','Name it after a plan or a group, e.g. "Plan B", "Sam & Jo", "Bass crew".','', 'donew', t.dataset.forset?`<input type="hidden" id="forset" value="${t.dataset.forset}">`:''); }
+    else if(a==='donew'){ const fs=document.getElementById('forset'); const r=newRoute(pin()); if(fs){ r.sets.push(fs.value); } S.cur=r.id; save(); closeSheet(); render(); toast('Created '+r.name); if(fs) showSet(fs.value); }
+    else if(a==='rename'){ sheetPrompt('✏️ Rename route','New name for this route:',R.name,'dorename'); }
+    else if(a==='dorename'){ const v=pin(); if(v){ R.name=v; save(); } closeSheet(); render(); }
+    else if(a==='dupe'){ const r=newRoute(R.name+' (B)'); r.sets=[...R.sets]; r.color=R.color; r.dash=(R.dash||'solid')==='dashed'?'dotted':'dashed'; S.cur=r.id; save(); render(); toast('Duplicated as '+r.name+' ('+r.dash+' line). Change it under 🎨 Style'); }
+    else if(a==='delroute'){ openSheet(`<h3>Delete "${esc(R.name)}"?</h3><p>${R.sets.length} sets will be removed from this route. Favorites stay.</p><div class="row"><button class="btn small" style="border-color:var(--bad);color:var(--bad)" data-act="dodel">Delete route</button><button class="btn small" data-act="close">Cancel</button></div>`); }
+    else if(a==='dodel'){ S.routes=S.routes.filter(r=>r.id!==R.id); if(!S.routes.length) newRoute('Me'); S.cmp=S.cmp.filter(id=>S.routes.some(r=>r.id===id)); S.cur=S.routes[0].id; save(); closeSheet(); render(); }
+    else if(a==='sharecode'){ showShare(); }
+    else if(a==='sync'){ SYNC_MSG=''; showSync(); }
+    else if(a==='sypub'){ syncPublish(); }
+    else if(a==='sylist'){ syncList(); }
+    else if(a==='syget'){ syncLoad([...document.querySelectorAll('.sy-get:checked')].map(i=>i.value)); }
+    else if(a==='syall'){ syncLoad((SYNC_ROWS||[]).filter(r=>!r.key.startsWith(syncCfg().did+'/')).map(r=>r.key)); }
+    else if(a==='import'){ sheetPrompt('📥 Import a route','Paste a friend\'s route exactly as they sent it: the code (EDC26|…) or the text version. It\'s added as a new route you can compare with yours.','','doimport'); }
+    else if(a==='doimport'){ try{ const r=importCode(pin()); save(); closeSheet(); S.view='plan'; S.pview='compare'; if(!S.cmp.includes(r.id)) S.cmp.push(r.id); render(); toast('Imported '+r.name+' ('+r.sets.length+' sets)'); }catch(err){ toast('⚠ '+err.message); } }
+    return; }
+  if(t.dataset.id && !t.dataset.day){
+    const inSheet=!!t.closest('#sheet'), id=t.dataset.id;
+    if(inSheet||t.classList.contains('pcard')||t.classList.contains('cset')||S.tap==='details'){ showSet(id); return; }
+    if(S.tap==='route') tapRoute(id);
+    else if(S.tap==='fav'){ const i=S.favs.indexOf(id); if(i>=0) S.favs.splice(i,1); else S.favs.push(id); save(); rerenderKeepScroll(); toast(i>=0?'Removed from favorites':'♥ Favorited'); }
+    return; }
+  if(t.dataset.day){ S.day=t.dataset.day; save(); render(); window.scrollTo(0,0); scrollGridToNow(); scrollListToNow(); return; }
+  if(t.dataset.gb){ S.groupby=t.dataset.gb; if(S.view==='grid') S.view='list'; save(); render(); return; }
+  if(t.dataset.chip){ const k=t.dataset.chip, v=t.dataset.v, arr=S[k]; const i=arr.indexOf(v); if(i>=0) arr.splice(i,1); else arr.push(v); save(); rerenderKeepScroll(); return; }
+  if(t.dataset.v){ S.view=t.dataset.v; save(); render(); scrollGridToNow(); scrollListToNow(); return; }
+});
+document.getElementById('scrim').addEventListener('click',closeSheet);
+function toggleSettings(open){ const p=document.getElementById('spanel'), b=document.getElementById('setbtn'); if(open===undefined) open=p.hidden; p.hidden=!open; b.setAttribute('aria-expanded',open); }
+document.getElementById('setbtn').addEventListener('click',()=>toggleSettings());
+document.getElementById('setdone').addEventListener('click',()=>toggleSettings(false));
+document.getElementById('dev').addEventListener('change',e=>{ S.dev=e.target.value; save(); render(); });
+document.getElementById('q').addEventListener('input',e=>{ S.q=e.target.value; save(); rerenderKeepScroll(); });
+document.getElementById('clearf').addEventListener('click',()=>{ Object.assign(S,{q:'',stages:[],genres:[],tiers:[],quick:[]}); save(); render(); });
+document.addEventListener('input',e=>{
+  if(e.target.dataset.walk){ const v=parseFloat(e.target.value); if(!isNaN(v)){ S.walk[e.target.dataset.walk]=v; save(); render(); } }
+  if(e.target.id==='rcolorpick'){ curRoute().color=e.target.value; save(); rerenderKeepScroll(); return; }
+  if(e.target.id==='crowd'){ S.crowd=parseFloat(e.target.value); document.getElementById('cfv').textContent='×'+S.crowd; save(); render(); }
+});
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') closeSheet(); });
+
+/* ---------------- lines app: install, offline, updates ---------------- */
+function appInfoHTML(){
+  const inst=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+  return `<div class="appbox"><div><b>lines</b> · Get your squads lined up</div>
+  <div class="tmut">Version ${esc(APP_VER_LABEL)}${inst?' · installed app':''} · ${('serviceWorker' in navigator&&navigator.serviceWorker.controller)?'works offline ✓':'offline copy not ready yet'}</div>
+  <div class="row"><button class="btn small" data-act="appcheck">🔄 Check for updates</button><button class="btn small" data-act="importfile">📂 Import saved file</button></div></div>`;
+}
+let SWREG=null, SW_RELOAD=false;
+function showUpdateBar(){ document.getElementById('updbar').hidden=false; }
+function applyUpdate(){
+  const w=SWREG&&SWREG.waiting; if(!w){ location.reload(); return; }
+  SW_RELOAD=true; save(); w.postMessage({type:'SKIP_WAITING'});
+}
+function checkUpdate(){
+  if(!SWREG){ toast(location.protocol==='file:'?'This is a saved file copy: open the lines web app to get updates':'Updates are not available in this browser'); return; }
+  toast('Checking for updates…');
+  SWREG.update().then(()=>{
+    if(SWREG.waiting) showUpdateBar();
+    else if(SWREG.installing) toast('Downloading the new version…');
+    else toast('You have the latest version ('+APP_VER_LABEL+')');
+  }).catch(()=>toast('Could not reach the server. You can keep using lines offline.'));
+}
+if('serviceWorker' in navigator && (location.protocol==='https:'||/^(localhost|127\.0\.0\.1)$/.test(location.hostname))){
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{ if(SW_RELOAD){ SW_RELOAD=false; location.reload(); } });
+  window.addEventListener('load',()=>{
+    navigator.serviceWorker.register('sw.js').then(reg=>{
+      SWREG=reg;
+      if(reg.waiting&&navigator.serviceWorker.controller) showUpdateBar();
+      reg.addEventListener('updatefound',()=>{ const w=reg.installing; if(!w) return;
+        w.addEventListener('statechange',()=>{ if(w.state!=='installed') return;
+          if(navigator.serviceWorker.controller) showUpdateBar();
+          else { try{ if(!localStorage.getItem('lines-offline')){ localStorage.setItem('lines-offline','1'); toast('✓ lines is saved for offline use'); } }catch(e){} }
+        }); });
+      const check=()=>{ if(navigator.onLine) reg.update().catch(()=>{}); };
+      document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible') check(); });
+      setInterval(check,30*60000);
+    }).catch(e=>console.warn('service worker',e));
+  });
+}
+/* Import routes & favorites from a file made with "💾 Save" (or the old standalone HTML).
+   Merges: routes with the same id get their sets combined, new routes are added. */
+document.getElementById('impfile').addEventListener('change',e=>{
+  const f=e.target.files&&e.target.files[0]; e.target.value=''; if(!f) return;
+  f.text().then(txt=>{
+    const m=txt.match(/<script id="saved-state" type="application\/json">([\s\S]*?)<\/script>/);
+    let st=null; try{ st=m&&JSON.parse(m[1]); }catch(err){}
+    if(!st||!Array.isArray(st.routes)||!st.routes.length){ toast('No saved routes found in that file'); return; }
+    let added=0, merged=0;
+    for(const r of st.routes){ if(!r||!Array.isArray(r.sets)) continue;
+      const sets=r.sets.filter(id=>SETS.some(x=>x.id===id));
+      const have=S.routes.find(z=>z.id===r.id);
+      if(have){ const before=have.sets.length; have.sets=[...new Set([...have.sets,...sets])]; if(have.sets.length>before) merged++; }
+      else { S.routes.push(Object.assign({},r,{sets})); if(!S.cmp.includes(r.id)) S.cmp.push(r.id); added++; } }
+    const nf=(st.favs||[]).filter(id=>SETS.some(x=>x.id===id)&&!S.favs.includes(id)); S.favs.push(...nf);
+    save(); closeSheet(); render();
+    toast(`📂 Imported: ${added} new route${added===1?'':'s'}, ${merged} updated, ${nf.length} new favorite${nf.length===1?'':'s'}`);
+  }).catch(()=>toast('Could not read that file'));
+});
+
+{ const n=bkkNow(); if(n&&n.m>=T0&&n.m<=T1&&S.day!=='all') S.day=n.day; }
+renderInfo(); render(); scrollGridToNow(); scrollListToNow();
+setInterval(()=>{ if(bkkNow()) rerenderKeepScroll(); },60000);
+</script>
+</body>
+</html>
