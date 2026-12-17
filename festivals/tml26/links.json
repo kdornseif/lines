@@ -1,63 +1,846 @@
 {
-"CamelPhat": {
-"ig": "camelphatmusic",
-"sc": "CAMELPHAT",
-"sp": "240wlM8vDrf6S4zCyzGj2W",
-"b": "Liverpool duo Dave Whelan and Mike Di Scala, behind billion-stream \"Cola\"; release on Afterlife and their own When Stars Align; Pacha Ibiza residents.",
-"bio": "https://www.insomniac.com/music/artists/camelphat/"
+"Martin Garrix": {
+"ig": "martingarrix",
+"sc": "martingarrix",
+"sp": "60d24wfXkVzDSfLS6hyCjZ",
+"b": "Dutch DJ/producer who broke out at 17 with \"Animals\"; STMPD RCRDS boss and five-time DJ Mag #1. Closes the MainStage on Friday.",
+"bio": "https://www.insomniac.com/music/artists/martin-garrix/"
+},
+"Swedish House Mafia": {
+"ig": "swedishhousemafia",
+"sp": "1h6Cn3P4NGzXbaXidqURXs",
+"sc": "officialswedishhousemafia",
+"bio": "https://en.wikipedia.org/wiki/Swedish_House_Mafia",
+"b": "Axwell, Steve Angello and Sebastian Ingrosso: the Swedish trio behind \"Don't You Worry Child\", \"One\" and \"Greyhound\". Sunday's MainStage finale."
+},
+"Dimitri Vegas & Like Mike": {
+"ig": "dimitrivegasandlikemike",
+"sp": "73jBynjsVtofjRpdpRAJGk",
+"sc": "dimitrivegasandlikemike",
+"bio": "https://en.wikipedia.org/wiki/Dimitri_Vegas_%26_Like_Mike",
+"b": "Belgian brothers and Tomorrowland's longtime resident headliners; big-room anthems like \"Mammoth\" and \"Tremor\", former DJ Mag #1."
+},
+"Alan Walker": {
+"ig": "alanwalkermusic",
+"sp": "7vk5e3vY1uw9plTHJAMwjN",
+"sc": "alanwalker",
+"bio": "https://www.insomniac.com/music/artists/alan-walker/",
+"b": "Norwegian-British producer behind \"Faded\" and \"Alone\"; melodic EDM with his trademark masked, hooded visuals."
+},
+"Afrojack": {
+"ig": "afrojack",
+"sp": "4D75GcNG95ebPtNvoNVXhz",
+"sc": "afrojack",
+"bio": "https://en.wikipedia.org/wiki/Afrojack",
+"b": "Grammy-winning Dutch producer (Nick van de Wall) and Wall Recordings boss; Dutch house and big-room hits like \"Take Over Control\"."
+},
+"Alok": {
+"ig": "alok",
+"sp": "0NGAZxHanS9e0iNHpR8f2W",
+"sc": "livealok",
+"bio": "https://en.wikipedia.org/wiki/Alok_(DJ)",
+"b": "Brazil's biggest DJ (Alok Petrillo): Brazilian bass and melodic house (\"Hear Me Now\"), consistently in DJ Mag's top 5."
+},
+"Steve Aoki": {
+"ig": "steveaoki",
+"sp": "77AiFEVeAVj2ORpC85QVJs",
+"sc": "steveaoki",
+"bio": "https://en.wikipedia.org/wiki/Steve_Aoki",
+"b": "Dim Mak founder known for cake-throwing, crowd-surfing and electro/big-room hits; closes the MainStage on Saturday."
+},
+"Lost Frequencies": {
+"ig": "lostfrequencies",
+"sp": "7f5Zgnp2spUuuzKplmRkt7",
+"sc": "lo-freq-1",
+"bio": "https://en.wikipedia.org/wiki/Lost_Frequencies",
+"b": "Belgian producer Felix De Laet: melodic, folk-tinged deep house (\"Are You With Me\", \"Where Are You Now\")."
+},
+"Vini Vici": {
+"ig": "vinivicimusic",
+"sp": "29zsVzEH33dD5QqxeL8dvy",
+"sc": "vinivicimusic",
+"bio": "https://en.wikipedia.org/wiki/Vini_Vici",
+"b": "Israeli duo who took psytrance to the mainstage with \"The Tribe\" and \"Great Spirit\"."
+},
+"John Newman": {
+"ig": "johnnewmanmusic",
+"sp": "34v5MVKeQnIo0CWYMbbrPf",
+"sc": "johnnewmanmusic",
+"bio": "https://en.wikipedia.org/wiki/John_Newman_(musician)",
+"b": "English singer-songwriter of \"Love Me Again\"; vocalist on Calvin Harris's \"Blame\", now doing house-leaning DJ/live sets."
+},
+"Kevin de Vries": {
+"ig": "kevindevriesmusic",
+"sp": "11aPF3sc8lDWNqPVInm4Zx",
+"sc": "kevindevries",
+"bio": "https://www.insomniac.com/music/artists/kevin-de-vries/",
+"b": "Berlin-based melodic techno DJ on Afterlife, with a hard-edged, driving take on the sound."
+},
+"Lilly Palmer": {
+"ig": "lilly_palmerdj",
+"sp": "4h8IEOdrg60WM5XGyNOCVU",
+"sc": "lilly_palmer",
+"bio": "https://en.wikipedia.org/wiki/Lilly_Palmer",
+"b": "Swiss-born, Berlin-based techno DJ with a fast, hypnotic, hard-edged sound and her own Spannung label."
+},
+"HALŌ": {
+"bio": "https://www.bandwagon.asia/articles/inside-hal-s-creative-chemistry-with-matisse-sadko-dubvision-and-third-party",
+"b": "Progressive-house supergroup of Third Party, DubVision and Matisse & Sadko, live since March 2026; debut single \"Live Again\"."
+},
+"Henri PFR": {
+"ig": "henripfr",
+"sp": "6n9XmMc3mX18mrTHYOCPIq",
+"sc": "henri-pfr",
+"bio": "https://en.wikipedia.org/wiki/Henri_PFR",
+"b": "Belgian DJ/producer of upbeat, vocal-driven house; a Tomorrowland regular since his teens."
+},
+"Youna": {},
+"Rave Republic": {
+"ig": "raverepublic",
+"sp": "751qvO4d3fNm3WkLvOS5Wa",
+"bio": "https://en.wikipedia.org/wiki/Rave_Republic",
+"sc": "theraverepublic",
+"b": "EDM duo known for big-room festival anthems and viral \"RaveTok\" remixes of K-pop and C-pop hits."
+},
+"Goldfish": {
+"ig": "goldfishlive",
+"sp": "0uRdK8gy7fXJGRywrlmPM7",
+"sc": "goldfishlive",
+"bio": "https://en.wikipedia.org/wiki/Goldfish_(band)",
+"b": "South African live-electronic duo (Dominic Peters and David Poole) mixing house with sax, bass and keys (\"Soundtrack To Our Lives\")."
+},
+"NERVO": {
+"ig": "nervomusic",
+"sp": "4j5KBTO4tk7up54ZirNGvK",
+"sc": "nervomusic",
+"bio": "https://en.wikipedia.org/wiki/Nervo_(DJs)",
+"b": "Australian twin sisters Liv and Mim Nervo: Grammy-winning songwriters and big-room/house DJs (\"We're All No One\")."
+},
+"Sub Zero Project": {
+"ig": "subzeroproject",
+"sp": "4f0OXMMSxr0r8Ztx6CdpAl",
+"sc": "subzeroproject",
+"bio": "https://en.wikipedia.org/wiki/Sub_Zero_Project",
+"b": "Dutch hardstyle duo known for cinematic, high-concept shows and anthems like \"The Project\" and \"Rave Into The Future\"."
+},
+"ARTBAT": {
+"ig": "artbatmusic",
+"sp": "3BkRu2TGd2I1uBxZKddfg1",
+"sc": "artbatmusic",
+"bio": "https://en.wikipedia.org/wiki/Artbat",
+"b": "Ukrainian duo Artur and Batish, leaders of melodic techno (\"Horizon\", \"Return To Oz\" remix), run the UPPERGROUND label."
+},
+"Ian Asher": {
+"ig": "ianasher",
+"sp": "5IrxhrMyvZxzgPYrC9j2km",
+"sc": "ianasher",
+"bio": "https://www.insomniac.com/music/artists/ian-asher/",
+"b": "US producer of upbeat tech house and electro-pop crossover; collaborations with Afrojack and Steve Aoki."
+},
+"Miss Monique": {
+"ig": "djmissmonique",
+"sc": "alesia-arkusha",
+"b": "Ukrainian progressive house / melodic techno DJ whose \"Mind Games\" sets drew millions on YouTube; Siona Records founder.",
+"bio": "https://www.insomniac.com/music/artists/miss-monique/"
+},
+"Meaghan": {
+"ig": "meaghanofficial"
+},
+"KARTY": {
+"ig": "kartypartyy",
+"sc": "kartypartyy",
+"b": "Bangkok DJ (KARTYPARTYY) playing high-energy EDM and bass house; featured on EDM Identity's This Is Home mix series."
+},
+"Riviere": {
+"sc": "djrivierethailand",
+"b": "Thai DJ opening Saturday's MainStage."
+},
+"R3HAB": {
+"ig": "r3hab",
+"sp": "6cEuCEZu7PAE9ZSzLLc2oQ",
+"sc": "r3hab",
+"bio": "https://www.insomniac.com/music/artists/r3hab/",
+"b": "Dutch-Moroccan producer Fadil El Ghoul and CYB3RPVNK label boss; dance-pop and electro hits (\"All Around The World\")."
+},
+"Novah": {
+"sp": "7qvjUtp2ccRD9AiDnukyFF",
+"sc": "dj_novah",
+"b": "UK producer of hard-hitting, bass-heavy techno and tech house with big crossover drops."
+},
+"MATTN": {
+"ig": "mattnworld",
+"sp": "1RQ3ZwCNI7KniEKIN5kkio",
+"sc": "mattnworld",
+"bio": "https://en.wikipedia.org/wiki/Anouk_Matton",
+"b": "Belgian DJ/producer Anouk Matton and Tomorrowland regular, behind festival tracks like \"Café Del Mar 2016\"."
+},
+"Kölsch": {
+"ig": "kolschofficial",
+"sp": "2D9Oe8R9UhbMvFAsMJpXj0",
+"sc": "kolsch",
+"bio": "https://en.wikipedia.org/wiki/Rune_Reilly_K%C3%B6lsch",
+"b": "Danish producer Rune Reilly Kölsch: euphoric, melodic techno (\"Grey\", \"Loreley\") on Kompakt."
+},
+"Botcash": {
+"ig": "botcashofficial",
+"sp": "2ohZgLU6lCv55yV3d05nMv",
+"sc": "botcash",
+"b": "Thai DJ/producer who plays a modified phin, the stringed instrument from northeastern Thailand, over festival EDM."
+},
+"Nuttrix": {
+"sp": "5c7j2OoTce1pgSjzLTqV7y",
+"sc": "nuttrix",
+"b": "Thai DJ/producer known for festival mashups and free mashup packs."
+},
+"Halo": {
+"b": "Thai DJ on Sunday's MainStage (not the HALŌ supergroup that plays Friday)."
+},
+"Mike Bond": {
+"ig": "djmikebond",
+"sc": "mike-bond-790993142",
+"unc": 1,
+"b": "Thai house and EDM DJ opening Friday's Freedom stage."
+},
+"SM1LE": {
+"sp": "4tCWBOOg1TKtywX9qO8Xj6",
+"unc": 1,
+"b": "Thai DJ on Friday's Freedom stage."
+},
+"Kryder": {
+"ig": "krydermusic",
+"sp": "1xfLBmx0n8DQri9HxJsq9O",
+"sc": "kryder",
+"bio": "https://en.wikipedia.org/wiki/Kryder",
+"b": "British DJ/producer and Spinnin' regular; runs the Kryteria label and radio show with big-room tech house."
+},
+"Raiden": {
+"ig": "dj_raiden_",
+"sp": "4YXNoMVTHRt01jYaKXTumJ",
+"sc": "djraiden",
+"b": "South Korean DJ/producer, one of K-pop's go-to EDM collaborators (\"Yellow\" with Chanyeol and Lee Hi)."
+},
+"Honey Gee": {
+"ig": "honeygeedj",
+"sc": "honeygeedj",
+"b": "Thai DJ based in Germany since 2020, 15 years behind the decks; performs in Thai dress by designer Kai Ugas and played Tomorrowland Belgium 2026."
+},
+"WUKONG": {
+"ig": "wukong",
+"sp": "6AtgLd3rwVPep5RSPWRQ1T",
+"sc": "wukongofficial",
+"b": "Thai EDM producer behind big-room hits with Thai flavour; collaborates with Bassjackers as WUJACKERS."
+},
+"Bassjackers": {
+"ig": "bassjackers",
+"sp": "6xQvQwZQQuq9R3TdPNbcR8",
+"sc": "BASSJACKERS",
+"bio": "https://en.wikipedia.org/wiki/Bassjackers",
+"b": "Dutch duo Marlon Flohr and Ralph van Hilst: big-room EDM (\"Mush Mush\", \"Rocket\")."
+},
+"MANDY": {
+"sp": "59VlEky6rgwrcluurlvspE",
+"b": "Belgian DJ and host of the monthly \"MANDY Mondays\" show on Tomorrowland radio; energetic festival house and EDM."
 },
 "Da Tweekaz": {
 "ig": "datweekaz",
 "sc": "datweekaz",
 "sp": "6UOk7DmvqlzWmo6gjhZvn6",
-"b": "Norwegian duo Kenth Kvien and Marcus Nordli: euphoric, melodic hardstyle on Dirty Workz, known for pop-flip remixes.",
+"b": "Norwegian duo Kenth Kvien and Marcus Nordli: euphoric, melodic hardstyle on Dirty Workz.",
 "bio": "https://www.insomniac.com/music/artists/da-tweekaz/"
 },
-"Funk Tribu": {
-"ig": "funktribu",
-"sc": "funktribumusic",
-"sp": "1vK8NnrPlBlF34LaiFX1SK",
-"b": "Berlin-based Colombian producer with a retro-futurist 90s/2000s rave sound; known for \"Phonky Tribu\", releases on Speedmaster and KTK.",
-"bio": "https://www.insomniac.com/music/artists/funk-tribu/"
+"Flosstradamus": {
+"ig": "flosstradamus",
+"sp": "2FmzVitXZjIkFolH8HXd4j",
+"sc": "flosstradamus",
+"bio": "https://en.wikipedia.org/wiki/Flosstradamus",
+"b": "Chicago trap pioneer (Curt Cameruci) who helped bring festival trap to the mainstage (\"Rollup\")."
 },
-"Hannah Laing": {
-"ig": "hannahlaingdj",
-"sc": "hannahlaingdj",
-"sp": "1QEd635szhierW6gzRiS1o",
-"b": "Dundee DJ/producer of peak-time house and techno; ex-Ibiza resident (DC10, Amnesia), viral \"Murder On The Dancefloor\" bootleg, Radio 1 favourite.",
-"bio": "https://www.insomniac.com/music/artists/hannah-laing/"
+"Yellow Claw": {
+"ig": "yellowclaw",
+"sp": "47z7ZrgFoBvVpCnElCE3Zh",
+"sc": "yellowclaw",
+"bio": "https://en.wikipedia.org/wiki/Yellow_Claw_(DJs)",
+"b": "Amsterdam duo blending trap, hardstyle and moombahton (\"Shotgun\", \"Till It Hurts\"); Barong Family label."
 },
-"Martin Garrix": {
-"ig": "martingarrix",
-"sc": "martingarrix",
-"sp": "60d24wfXkVzDSfLS6hyCjZ",
-"b": "Dutch DJ/producer who broke out at 17 with \"Animals\"; runs STMPD RCRDS and has been DJ Mag's #1 DJ five times.",
-"bio": "https://www.insomniac.com/music/artists/martin-garrix/"
+"ROW1": {
+"sc": "row1_music",
+"b": "Techno DJ/producer featured on the Terminal V podcast."
 },
-"Miss Monique": {
-"ig": "djmissmonique",
-"sc": "alesia-arkusha",
-"b": "Ukrainian progressive house/melodic techno DJ whose YouTube \"Mind Games\" sets drew millions; founded Siona Records.",
-"bio": "https://www.insomniac.com/music/artists/miss-monique/"
+"XY": {},
+"Meguru": {
+"ig": "megurusay",
+"unc": 1
 },
 "Nakadia": {
 "ig": "nakadia_music",
 "sc": "nakadia",
 "bio": "https://en.wikipedia.org/wiki/Nakadia",
-"b": "Thai techno pioneer from a village in Isan who moved to Berlin and became one of Asia's most respected techno DJs; mentored by Sven Väth, runs Black Cat in Bangkok."
+"b": "Thai techno pioneer from Isan: 20+ years and 2,000+ gigs in 90 countries; the first Thai act at Tomorrowland Belgium."
 },
-"SABAI": {
-"ig": "sabaimusic",
-"sc": "sabaimusic",
-"sp": "4OaSyxqlkp7aVpAZwF02QZ",
-"b": "Canadian producer mixing future bass, house, R&B and pop (\"Million Days\"); Monstercat alumnus, runs his own label IKIGAI.",
-"bio": "https://www.insomniac.com/music/artists/sabai/"
+"Amber Broos": {
+"sc": "amber-broos",
+"b": "Belgian techno DJ and Tomorrowland regular with a fast, energetic hard-techno-leaning sound."
 },
 "Space 92": {
 "ig": "space92__official",
 "sc": "space92",
 "sp": "6TVdVlY6irsNPkMHT2HkfD",
-"b": "French producer, one of techno's best sellers on Beatport: trance-tinged, acid-laced peak-time techno. Here in the Turbulences show with Popof.",
+"b": "French producer, one of techno's best sellers on Beatport: trance-tinged, acid-laced peak-time techno.",
 "bio": "https://www.insomniac.com/music/artists/space-92/"
+},
+"Hannah Laing": {
+"ig": "hannahlaingdj",
+"sc": "hannahlaingdj",
+"sp": "1QEd635szhierW6gzRiS1o",
+"b": "Dundee DJ/producer of peak-time house and techno; viral \"Murder On The Dancefloor\" bootleg, Radio 1 favourite.",
+"bio": "https://www.insomniac.com/music/artists/hannah-laing/"
+},
+"Nico Moreno": {
+"ig": "nicomoreno_music",
+"sp": "6fjhNhp9IoeiZpEXq9AT2S",
+"sc": "nicomorenomusic",
+"b": "French hard techno producer with a dark, industrial, fast sound; a staple of the European hard techno scene."
+},
+"Yukio": {},
+"Xenia Dia": {
+"ig": "xeniadia.dj",
+"sc": "xeniadia",
+"b": "Melodic techno and progressive house DJ with a long-running mix series."
+},
+"Luna & Lenthe": {
+"ig": "lunalenthe",
+"sp": "5QNRJW51rDBkAOmrWlXLVg",
+"sc": "lunalenthe",
+"b": "Belgian DJ duo playing energetic techno; Tomorrowland Freedom stage alumni."
+},
+"Henri Bergmann": {
+"sp": "1FiAkaEAyepvi57FmYvJqo",
+"sc": "henribergmannofficial",
+"b": "German techno DJ/producer with a hard, rave-influenced sound; collaborations with Miss Monique."
+},
+"Agents Of Time": {
+"ig": "agentsoftime",
+"sp": "6Jbyd4qzEtbFtswZP1o6Ht",
+"sc": "agents-of-time",
+"bio": "https://www.insomniac.com/music/artists/agents-of-time/",
+"b": "Italian duo Andrea Di Ceglie and Luigi Tutolo: cinematic melodic techno played as a hardware live act; Afterlife regulars."
+},
+"MORTEN": {
+"ig": "mortenofficial",
+"sp": "19HFRWmRCl27kTk6LeqAO8",
+"sc": "mortenofficial",
+"bio": "https://www.insomniac.com/music/artists/morten/",
+"b": "Danish producer behind \"Future Rave\" with David Guetta: big-room melodies over techno grooves."
+},
+"Jonnie B": {
+"ig": "dj_jonnie_b",
+"b": "Bangkok trance DJ, a regular at Club XS Bangkok's Adrenalin Sessions."
+},
+"Lonskii": {
+"sc": "lonskii",
+"b": "Phuket-based DJ playing trance and hard techno; a regular at UnKonscious Festival."
+},
+"Amy Wiles": {
+"ig": "amywilesmusic",
+"sp": "4ztolv1NbTfNxSjS1EgtOX",
+"sc": "amywilesmusic",
+"bio": "https://www.insomniac.com/music/artists/amy-wiles/",
+"b": "Essex trance DJ/producer and Anjunabeats resident since 2018; built her following through Twitch livestreams."
+},
+"Marsh": {
+"ig": "marshmusician",
+"sp": "1eucLGnPT27tdEh6MU29wp",
+"sc": "marsh-music",
+"b": "London producer of melodic, progressive and deep house on Anjunadeep and his own Kindred label."
+},
+"Eli & Fur": {
+"sc": "eliandfur",
+"bio": "https://www.insomniac.com/music/artists/eli-fur/",
+"b": "London duo Eliza Noble and Jennifer Fur: dreamy, vocal-led melodic house and techno (Anjunadeep)."
+},
+"Yotto": {
+"ig": "yottomusic",
+"sp": "5Dyfxq0ZrFjjeFBdSNxDbo",
+"bio": "https://en.wikipedia.org/wiki/Yotto",
+"b": "Finnish producer Otto Yliperttula: progressive house and melodic techno on Anjunadeep and his Odd One Out label."
+},
+"Cosmic Gate": {
+"ig": "realcosmicgate",
+"sp": "6ySxYu68zTsO5ghsThpGtS",
+"sc": "cosmicgateofficial",
+"bio": "https://en.wikipedia.org/wiki/Cosmic_Gate",
+"b": "German trance duo Nic Chagall and Bossi, 25+ years strong (\"Fire Wire\", \"Exploration Of Space\")."
+},
+"Aly & Fila": {
+"ig": "alyandfila",
+"sp": "2hL1EouqXLtBEB6JKnPF0h",
+"sc": "alyandfila",
+"bio": "https://en.wikipedia.org/wiki/Aly_%26_Fila",
+"b": "Egyptian uplifting-trance duo, famous for sunrise sets at the pyramids and the FSOE label."
+},
+"Ferry Corsten": {
+"ig": "ferrycorsten",
+"sp": "2ohlvFf9PBsDELdRstPtlP",
+"sc": "ferry-corsten",
+"bio": "https://en.wikipedia.org/wiki/Ferry_Corsten",
+"b": "Dutch trance legend (\"Out Of The Blue\" as System F); plays a b2b with Marsh, then his own closing set."
+},
+"Puffer P": {
+"sp": "31ZHkmInxq7Z2NdNPTTP1r",
+"sc": "dj-puffer-p",
+"b": "Thai psytrance DJ from Bangkok's psy community."
+},
+"Tripical Note": {
+"sp": "7q04RJLxXIk9FnUu7dDvrM",
+"sc": "tripicalnote",
+"b": "Progressive psytrance producer."
+},
+"Firaga": {},
+"Ghost Rider": {
+"ig": "ghostrider.music",
+"sp": "6ZJDt01Lh0XOPMMJbUMcUi",
+"sc": "ghostrider_mag",
+"b": "Israeli psytrance project with full-on, high-energy festival productions."
+},
+"Somnia": {},
+"Blazy": {
+"ig": "blazyhenrique",
+"sp": "0ASqieRgSFzYlNmf1VkBVC",
+"sc": "itsblazy",
+"bio": "https://playbpm.com.br/colunas/play-bpm-indica/blazy",
+"b": "Brazilian psytrance producer Henrique Janelli; youngest artist to top Beatport's psytrance chart, debut album The Chase (2024)."
+},
+"Blastoyz": {
+"ig": "blastoyz",
+"sp": "6WLP1sraOcF3Gaxp7xBa4p",
+"sc": "kobiblastoyz",
+"b": "Israeli psytrance producer (Ido Yehezkel Abiri) blending melodic psy with big drops; collaborations with Armin van Buuren."
+},
+"WHITENO1SE": {
+"ig": "imwhiteno1se",
+"sp": "0o6xglPZ7ZGNSIPBSwwau2",
+"sc": "imwhiteno1se",
+"b": "Israeli psytrance producer with melodic, rocket-fuelled festival psy."
+},
+"Vegas": {
+"ig": "vegaslive",
+"sp": "5xk7F7RlG0tk0rsGmjFB7z",
+"bio": "https://www.insomniac.com/music/artists/vegas/",
+"b": "Brazilian progressive-psytrance producer Paulo Vilela; releases on Vagalume and Alien Rec, a remix on Spinnin'."
+},
+"Mad Maxx": {
+"ig": "madmaxxmusic",
+"sp": "4NxdtrVLPVumYVGjJhnWOv",
+"sc": "mad-maxx",
+"bio": "https://www.insomniac.com/music/artists/mad-maxx/",
+"b": "Psytrance veteran Max Peterson, releasing since 1998; co-founded Biodegradable and runs United Beats Records."
+},
+"Stryker": {
+"sc": "strykerofficial",
+"bio": "https://idmmag.com/featured/stryker-interview-vortex-awakening/",
+"b": "French psytrance producer and mastering engineer on United Beats and Expo; Beatport #1 with \"Dream Maker\", frequent Mad Maxx collaborator."
+},
+"Infected Mushroom": {
+"ig": "infectedmushroom",
+"sp": "6S2tas4z6DyIklBajDqJxI",
+"sc": "infectedmushroom",
+"bio": "https://en.wikipedia.org/wiki/Infected_Mushroom",
+"b": "Israeli psytrance pioneers Duvdev and Erez Eisen (\"Becoming Insane\", \"Converting Vegetarians\"); closing Crystal Garden on Saturday."
+},
+"Lora Matia": {},
+"Angemi": {
+"ig": "angemimusic",
+"sp": "3q5DAsSH8efMqNxjxbdpGx",
+"sc": "therealangemi",
+"b": "Italian producer of psytrance-meets-big-room festival tracks."
+},
+"Tiger Drama": {
+"ig": "tigerdrama303",
+"sp": "06zB1yybDoLEI6mXLcOylU",
+"b": "Thai psytrance DJ/producer."
+},
+"Whisnu Santika": {
+"sc": "djwhisnusantika",
+"b": "Indonesian DJ/producer, one of Southeast Asia's biggest EDM names, known for hardstyle-tinged big-room sets."
+},
+"Matisse & Sadko": {
+"ig": "matissesadko",
+"sc": "matissesadko",
+"bio": "https://www.insomniac.com/music/artists/matisse-sadko/",
+"b": "Russian brothers Matisse and Sadko: progressive house and big-room, longtime STMPD RCRDS collaborators with Martin Garrix."
+},
+"Lucas & Steve": {
+"ig": "lucasandsteve",
+"sp": "5wwneIFdawNgQ7GvKK29Z3",
+"sc": "lucasandsteve",
+"bio": "https://en.wikipedia.org/wiki/Lucas_%26_Steve",
+"b": "Dutch duo Lucas de Wert and Steven van der Kamp: melodic, upbeat future and progressive house on Spinnin'."
+},
+"Laidback Luke": {
+"ig": "laidbackluke",
+"sp": "53cQZtWDwDJwVCNZlfJ6Qk",
+"sc": "laidbackluke",
+"bio": "https://en.wikipedia.org/wiki/Laidback_Luke",
+"b": "Dutch house veteran Lucas van Scheppingen and Mixmash boss; kung-fu black belt and mentor to many big-room stars."
+},
+"Quintino": {
+"ig": "quintino",
+"sp": "1V3VTM7VspiQjcmRhC010n",
+"bio": "https://en.wikipedia.org/wiki/Quintino_(DJ)",
+"b": "Dutch big-room producer behind \"Go Hard\" and \"Epic\" (with Sandro Silva); SPRS label boss."
+},
+"Brennan Heart": {
+"sp": "5QySqc6yAFDx9m7fedFZmC",
+"bio": "https://en.wikipedia.org/wiki/Brennan_Heart",
+"b": "Dutch hardstyle icon Fabian Bohn and I AM HARDSTYLE founder; emotional euphoric anthems."
+},
+"DaDoo": {
+"ig": "dadoo.music",
+"sc": "dadoodj",
+"unc": 1
+},
+"DJ Licious": {
+"sc": "djlicious",
+"b": "Belgian house DJ/producer and longtime Tomorrowland regular with Ibiza-flavoured vocal house (\"In My Heart\")."
+},
+"Camila Jun": {
+"sc": "camilajun",
+"bio": "https://billboard.com.br/camila-jun-tomorrowland-2026-belgica/",
+"b": "Brazilian DJ from Brasília playing soulful, disco and Afro house; made her Tomorrowland Belgium debut in 2026."
+},
+"Elfigo": {
+"sc": "djelfigo",
+"bio": "https://www.parismatch.be/culture/musique/2025/07/26/le-plus-jeune-dj-belge-de-tomorrowland-se-produira-ce-samedi-soir-a-14-ans-seulement-elfigo-espere-deja-creer-plusieurs-bangers-musicaux-UW52B7NZEVFMLEVIAAFTOVSJZM/",
+"b": "Belgian teen DJ who became Tomorrowland's youngest Belgian performer at 14 in 2025; tech house and house."
+},
+"Linska": {
+"ig": "linska",
+"sp": "5f7jxYF5js7lD5lMyIPUBq",
+"sc": "linskamusic",
+"bio": "https://www.insomniac.com/music/artists/linska/",
+"b": "London DJ/producer of tech house and melodic techno; debut \"Bad Boy\" hit Beatport #1, played Resistance and Coachella."
+},
+"Solardo": {
+"ig": "solardosound",
+"sp": "0oO1IaDOBSeI96HbnCa5pZ",
+"sc": "solardo_music",
+"b": "Manchester duo James Eadon and Mark Richards: tech house hitmakers (\"Be Somebody\") and Sola label founders."
+},
+"CamelPhat": {
+"ig": "camelphatmusic",
+"sc": "CAMELPHAT",
+"sp": "240wlM8vDrf6S4zCyzGj2W",
+"b": "Liverpool duo Dave Whelan and Mike Di Scala, behind billion-stream \"Cola\"; Afterlife and When Stars Align releases.",
+"bio": "https://www.insomniac.com/music/artists/camelphat/"
+},
+"PETRA": {
+"sc": "petra-official",
+"unc": 1
+},
+"Romeo Blanco": {
+"ig": "romeoblanco",
+"sp": "7oVSEUsFMvqBPpVKuRFSXQ",
+"sc": "romeo-blanco",
+"b": "Progressive-house producer known for \"Change\" featuring Brad Mair and his collaborations with Third Party."
+},
+"Manuals": {
+"sc": "manualsmusic",
+"b": "Belgian DJ who came up through radio station MNM's Start to DJ contest."
+},
+"NOME.": {
+"ig": "djnome",
+"sp": "0k52cXAjNIDjZOE1WDEV93",
+"bio": "https://weraveyou.com/2025/08/nome-a-wider-look-into-his-emergence-within-the-dance-scene-artist-spotlight/",
+"b": "Dutch producer Maarten Cozijnsen: punchy festival house and bass house (\"Arsonist\", \"You Want It\" with Fedde Le Grand), backed by Garrix and Tiësto."
+},
+"DJ Sally": {
+"ig": "dj.sally",
+"unc": 1
+},
+"22 Bullets": {
+"ig": "22bulletsmusic",
+"sp": "18006kpQI473m1ICcpimQ9",
+"sc": "22bullets",
+"b": "Thai DJ/producer; collaborated with Yves V on \"She Movin'\"."
+},
+"Dubvision": {
+"ig": "dubvisionmusic",
+"sc": "dubvisionmusic",
+"bio": "https://www.insomniac.com/music/artists/dubvision/",
+"b": "Dutch brothers Victor and Stephan Leicher: progressive and big-room house with several Beatport #1s."
+},
+"Yves V": {
+"ig": "yves_v",
+"sp": "47BEc2RoW53owMyxacXWdV",
+"sc": "yves-v",
+"bio": "https://en.wikipedia.org/wiki/Yves_V",
+"b": "Belgian DJ/producer and Tomorrowland mainstay with big-room and dance-pop hits."
+},
+"Third Party": {
+"sp": "2J80qXI4NHKpq5RT3xUF7V",
+"bio": "https://en.wikipedia.org/wiki/Third_Party_(DJs)",
+"b": "UK duo Harry Bass and Jonny Macmillan: progressive house with euphoric melodies."
+},
+"DVBBS": {
+"ig": "dvbbs",
+"sp": "5X4LWwbUFNzPkEas04uU82",
+"sc": "dvbbs",
+"bio": "https://en.wikipedia.org/wiki/Dvbbs",
+"b": "Canadian brothers Alex and Chris Van Sanbeek, behind the big-room smash \"Tsunami\"."
+},
+"J-Nana": {
+"sp": "1KFbOlybxL662h3Zyhp6WM",
+"sc": "janthana-hongweingjan",
+"b": "Thai DJ/producer on Sunday's CODEX stage."
+},
+"Maysaa": {
+"ig": "dj.maysaa_am",
+"b": "Thai DJ on Sunday's CODEX stage."
+},
+"Pixzy": {
+"ig": "djpixzy",
+"sp": "2GCRHebFzp5FoKIo0IyWei",
+"sc": "pixzymusic",
+"b": "Thai DJ/producer on Sunday's CODEX stage."
+},
+"Merow": {
+"sp": "43goRyUiLUUbt0QXpfcU8p",
+"sc": "dj-merow",
+"b": "Producer of bass house and hard-hitting club bass; runs the Bass Related events (ADE 2025)."
+},
+"RayRay": {
+"sc": "djrayray"
+},
+"SABAI": {
+"ig": "sabaimusic",
+"sc": "sabaimusic",
+"sp": "4OaSyxqlkp7aVpAZwF02QZ",
+"b": "Thai-Canadian producer of future bass and melodic dance; the first Thai bass-music artist at Tomorrowland Belgium.",
+"bio": "https://www.insomniac.com/music/artists/sabai/"
+},
+"Andromedik": {
+"ig": "andromedik.official",
+"sp": "7miXLG9boDOGHJaEelSL7T",
+"sc": "andromedik",
+"b": "Belgian drum & bass producer on Liquicity: melodic, uplifting liquid and dancefloor DnB."
+},
+"Apashe": {
+"ig": "apashe",
+"sp": "1fd3fmwlhrDl2U5wbbPQYN",
+"sc": "lindien",
+"bio": "https://en.wikipedia.org/wiki/Apashe",
+"b": "Belgian-Canadian producer blending orchestral and bass music (\"Majesty\", \"No Twerk\") on Kannibalen."
+},
+"Netsky": {
+"ig": "netskyofficial",
+"sp": "5TgQ66WuWkoQ2xYxaSTnVP",
+"sc": "netsky",
+"bio": "https://en.wikipedia.org/wiki/Netsky_(musician)",
+"b": "Belgian drum & bass producer Boris Daenen: liquid and dancefloor DnB (\"Come Alive\", \"Rio\")."
+},
+"CLAUDINE": {},
+"Hyalyte": {
+"sc": "hyalyte",
+"b": "Producer of high-energy club edits (UK garage, baile and house flips) with a techno edge."
+},
+"Saint Ludo": {
+"sp": "3UBYL8t0DhD4uhJxF0FtGT",
+"sc": "saintludo",
+"b": "London DJ known for fast, genre-hopping sets across UK garage, bass and techno; Boiler Room and Keep Hush regular."
+},
+"Oppidan": {
+"ig": "djoppidan",
+"sp": "338p7qzZTDJSHJzSjIZMFK",
+"sc": "oppidanmusic",
+"b": "UK techno DJ/producer with a hard, driving club sound."
+},
+"Pegassi": {
+"ig": "pegassimusic",
+"sp": "2A4uiWrfuBpVFugyvxAt4c",
+"sc": "pegassimusic",
+"b": "Belgian techno producer with a rave-heavy, high-energy sound."
+},
+"X CLUB.": {
+"ig": "xclub___",
+"sp": "4CYPaFp9yDrNduNptv0DPQ",
+"sc": "itsxclub",
+"bio": "https://www.insomniac.com/music/artists/x-club/",
+"b": "Duo Ben Clarke and Jesse Morath, now London-based: early-90s rave techno crossed with drum'n'bass energy."
+},
+"Funk Tribu": {
+"ig": "funktribu",
+"sc": "funktribumusic",
+"sp": "1vK8NnrPlBlF34LaiFX1SK",
+"b": "Berlin-based Colombian producer with a retro-futurist 90s/2000s rave sound (\"Phonky Tribu\").",
+"bio": "https://www.insomniac.com/music/artists/funk-tribu/"
+},
+"AN!KA": {
+"ig": "aniwhoooo",
+"sc": "aniwhoooo"
+},
+"Meltmode": {
+"ig": "gulb.meltmode",
+"sc": "meltmode"
+},
+"Bibi Seck": {
+"ig": "bibisck",
+"sp": "3jANByuh8HmbbGdFR1BrEr",
+"sc": "bibi-seck",
+"b": "Techno and house DJ and Kiosk Radio regular, with sets at DGTL Amsterdam, Horst and Paradise City."
+},
+"Luuk van Dijk": {
+"ig": "luukvandijkdj",
+"sp": "1KFfk3NtblIJtGEqyiR31t",
+"sc": "luukvandijkdj",
+"bio": "https://www.insomniac.com/music/artists/luuk-van-dijk/",
+"b": "Dutch DJ/producer of quirky, groove-heavy tech house; plays a set, a b2b with DJ Boring, then hands over."
+},
+"DJ Boring": {
+"ig": "dj.boring",
+"sp": "3MkIU5jhXTMK9pYQTRVI6p",
+"sc": "djboring1990",
+"bio": "https://www.insomniac.com/music/artists/dj-boring/",
+"b": "London-based producer Tom Mcmenemy, who went viral with the lo-fi house track \"Winona\"; warm, nostalgic sets."
+},
+"Mind Against": {
+"ig": "mindagainst",
+"sp": "48LWLoeY0dhwaiX1FRsn72",
+"sc": "mindagainst",
+"b": "Italian brothers Alessandro and Federico Church: dark, emotive melodic techno on Afterlife."
+},
+"Dennis Gold": {
+"sc": "dennisgoldmusic",
+"b": "Bangkok DJ known for Afro house and melodic techno sets."
+},
+"Capoon": {
+"sc": "capoonofficial",
+"b": "Belgian Afro and melodic house DJ/producer with releases on MoBlack and All Day I Dream; a CORE stage regular."
+},
+"Dino Lenny": {
+"ig": "dino_lenny",
+"sp": "7il6z1RANNDWYlYnIevd4L",
+"sc": "dinolenny",
+"b": "Italian DJ/producer and veteran of house and techno, with releases on Crosstown Rebels and his own labels."
+},
+"Maxi Meraki": {
+"ig": "maximeraki",
+"sp": "7xGBxYsje4pkBngv1dcLmm",
+"sc": "maximeraki",
+"bio": "https://www.insomniac.com/music/artists/maxi-meraki/",
+"b": "Belgian melodic-house producer since 2019; \"Dare Your Move\", remixes of RÜFÜS DU SOL."
+},
+"AMÉMÉ": {
+"ig": "amemedj",
+"sc": "amemedj",
+"bio": "https://www.insomniac.com/music/artists/ameme/",
+"b": "Beninese-born DJ/producer of Afro house and percussive, spiritual grooves; Pacha Ibiza regular."
+},
+"HoneyLuv": {
+"ig": "honeyluvmusic",
+"sp": "1sl3gVNz3Nxd4poA8f76sl",
+"sc": "honeyluvmusic",
+"bio": "https://www.insomniac.com/music/artists/honeyluv/",
+"b": "US DJ/producer of bass-heavy, groovy tech house; one of the breakout names of recent years."
+},
+"DJ Tennis": {
+"ig": "djtennis",
+"sc": "djtennisdjtennis",
+"bio": "https://www.insomniac.com/music/artists/dj-tennis/",
+"b": "Italian DJ Manfredi Romano, founder of Life and Death: eclectic, hypnotic house and techno."
+},
+"Joris Voorn": {
+"ig": "jorisvoorn",
+"sp": "4jGpKAmwvU263l0tUh4xKU",
+"sc": "joris-voorn",
+"bio": "https://en.wikipedia.org/wiki/Joris_Voorn",
+"b": "Dutch techno and house master of long, layered sets; Spectrum label founder."
+},
+"Krystal Klear": {
+"sp": "0jqr8aeeHSn5pMEVD4aTrI",
+"bio": "https://en.wikipedia.org/wiki/Krystal_Klear",
+"b": "Irish DJ/producer of disco-flecked, joyful house (\"Neutron Dance\")."
+},
+"JIJIE": {},
+"Vicky Kroon": {
+"ig": "vickykroon",
+"sp": "0FotrSSXczQRnDghQjVbb9",
+"sc": "vicky-kroon",
+"b": "House DJ and vocalist (\"Yesterday\" with Capoon); has played Wonderfruit in Thailand."
+},
+"Makasi": {
+"ig": "djmakasi",
+"sp": "6eV9xjvttxeYB2iST5hfT6",
+"b": "Belgian DJ/producer of soulful, vocal-led house."
+},
+"Palmera": {},
+"Lennert Wolfs": {
+"ig": "lennertwolfs",
+"sp": "0T4Qr97ftW9NtSvoyqBvAt",
+"sc": "lennertwolfs",
+"b": "Belgian house DJ/producer with releases like \"Trouble\" and \"Lola\"."
+},
+"TA:REK": {
+"ig": "ta.rek_ofc",
+"sc": "user-306112695",
+"unc": 1
+},
+"Arten": {},
+"Rebeca Ark": {
+"ig": "rebeca_ark",
+"sc": "rebecaark",
+"b": "Techno and house DJ/producer with releases on Berlin's Ballroom label (Black Leather EP)."
+},
+"Like Mike": {
+"ig": "likemike",
+"sp": "4pwXiI7Z5ZStkgKowZyoKi",
+"sc": "likemikemusic",
+"b": "One half of Dimitri Vegas & Like Mike, playing a solo set on Papillon."
+},
+"Carly Wilford": {
+"ig": "carlywilford",
+"sc": "carlywilford",
+"b": "UK DJ, radio host and ambassador for women in dance music; feel-good house and tech house."
+},
+"Coco Bevan": {
+"sp": "61DCCdxVPQhC6aghew5S8f",
+"sc": "user-773783906",
+"b": "House DJ/producer and vocalist, featured on Justin Jay's \"Bus Stop\"."
+},
+"JOULIE": {},
+"Neon": {
+"sc": "djneonbelgium",
+"b": "Belgian house DJ and Tomorrowland veteran who has played the festival most years since 2014."
+},
+"Semsei": {
+"ig": "semsei.music",
+"sp": "1EUy8CQML3mA5WF7v7H9fg",
+"sc": "semseimusic",
+"b": "House DJ/producer."
+},
+"Onfaya": {
+"sc": "onfayaofficial",
+"b": "House and Afro house DJ known for his \"House Mix Live in…\" video sets."
+},
+"AdamK": {
+"sc": "adamkdj",
+"b": "House and techno DJ behind the #HeavyBeats brand; a Tomorrowland regular since 2022."
+},
+"JoWaves": {
+"sc": "johan-wertheimer",
+"b": "DJ/producer who collaborates with Mike Bond (\"Move\", \"I Adore You\")."
+},
+"Jelle DK": {
+"sc": "djjelledk",
+"b": "Moose Bar resident DJ: sing-along party hits and après-ski anthems."
+},
+"Jan V": {
+"bio": "https://festivalfans.nl/artiest/jan-v/",
+"unc": 1,
+"b": "Moose Bar resident DJ and a regular at Tomorrowland Belgium."
+},
+"Jerrooo": {
+"ig": "jerrooo_official",
+"sc": "jerrooo",
+"b": "Moose Bar DJ known for party mashups and transition edits."
 }
 }

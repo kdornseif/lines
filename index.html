@@ -1470,7 +1470,7 @@ function showSet(id){
    <div class="kv"><span class="pill">${natl}</span>${x.g.map(g=>`<span class="pill" style="border-color:${GENRES[g].c};color:${GENRES[g].c}">${GENRES[g].n}${x.gInferred?' (stage)':''}</span>`).join('')}<span class="pill">${tierHTML(x.t)} ${TIERS[x.t]}</span></div>
    <p>${x.d?esc(x.d):'<i style="color:var(--dim)">No verified bio available offline. This looks like a supporting or local act. Genre is inferred from the stage\'s programming.</i>'}</p>`;
   h+=`<div class="gdesc">${x.g.map(g=>`<div><span class="gch" style="--gc:${GENRES[g].c}">${GENRES[g].n}</span> ${GENRE_INFO[g]||''}</div>`).join('')}</div>`;
-  h+=`<div class="linkbox">${linksHTML(x)}<div class="tmut" style="font-size:10.5px">Links need a connection. Handles and links checked against each artist's Insomniac profile or their own pages, Dec 2026.</div></div>`;
+  h+=`<div class="linkbox">${linksHTML(x)}<div class="tmut" style="font-size:10.5px">Links need a connection. Handles and links checked against official artist profiles and the artists' own pages, Dec 2026.</div></div>`;
   { const info=A[x.name]||{}; if(info.src) h+=`<p style="font-size:11px;color:var(--mute);margin:2px 0">Origin & genre checked: ${esc(info.src)}</p>`; }
   if(host) h+=`<p style="font-size:12.5px">${x.stage==='bb'?'🚚':'🏷️'} ${x.stage==='bb'?'BOOMBOX is a roaming art car; follow the sound.':'Stage host: <b>'+esc(host.t)+'</b>'+(host.sure?'':' (inferred)')}</p>`;
   if(x.sp.length) h+=`<div style="font-size:12.5px">${x.sp.map(p=>`<div>${SPECIAL_ICONS[p].i} ${SPECIAL_ICONS[p].n}${SPECIAL_ICONS[p].unconfirmed?' <span class="uncon">unconfirmed</span>':''}</div>`).join('')}</div>`;
