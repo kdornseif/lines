@@ -103,6 +103,8 @@ body.v-grid main{padding:4px 4px 0}
 .sa[data-sinfo]{font-family:Georgia,serif;font-style:italic;font-size:15px}
 .sa[data-path].on{background:var(--rc);color:#111;border-color:var(--rc)}
 .sa:active{transform:scale(.92)}
+.sa[data-fav]{position:relative}.sa .ffc{position:absolute;top:-5px;right:-6px;min-width:13px;height:13px;padding:0 3px;border-radius:7px;background:var(--fav);color:#fff;font-size:9px;line-height:13px;font-weight:800;font-style:normal;pointer-events:none}
+.ffby{font-size:12.5px;color:var(--fav);margin:6px 0 0}
 .set.dim .acts{visibility:hidden}
 .lrow .acts{margin:0;flex-wrap:nowrap}
 .lrow{grid-template-columns:auto 1fr auto}
@@ -377,7 +379,7 @@ body.dev-cover .gridwrap{max-height:calc(100vh - 128px)}
       </select></div>
       <div class="fgroup"><h4>Single tap on a set</h4><div class="seg" id="tapact"></div></div>
       <div class="fgroup"><h4>Route lines in each set</h4><div class="seg" id="rlpos"></div></div>
-      <div class="fgroup"><h4>Friends</h4><button class="btn small" data-act="sync">👥 Shared routes</button> <button class="btn small" data-act="importfile" title="Bring in routes and favorites from a file saved with 💾 Save">📂 Import saved file</button></div>
+      <div class="fgroup"><h4>Friends</h4><button class="btn small" data-act="sync">👥 Shared routes &amp; favorites</button> <button class="btn small" data-act="importfile" title="Bring in routes and favorites from a file saved with 💾 Save">📂 Import saved file</button></div>
       <div class="fgroup"><h4>Default route (path icon &amp; tap)</h4><div class="chips" id="defr"></div></div>
       <div class="fgroup"><h4>Show route lines</h4><div class="chips" id="showr"></div></div>
       <div class="fgroup"><h4>Timetable layout</h4><div class="seg" id="layout"></div></div>
@@ -686,7 +688,7 @@ const SUNSET=18*60+20; // ~6:20 PM Phuket, mid-December
 const APP_VERSION='__APP_VERSION__'; // stamped by the publish workflow
 const APP_VER_LABEL=APP_VERSION.startsWith('__')?'dev':APP_VERSION;
 const LS='edcth26-v1';
-const DEF={day:'fri',view:'grid',dev:'auto',groupby:'stage',q:'',stages:[],genres:[],tiers:[],quick:[],disp:['desc'],favs:[],routes:[],cur:null,cmp:[],pview:'detail',layout:'rows',zoom:1,tap:'route',rlpos:'top',show:[],defR:null,defaultsV:0,walk:{},crowd:1.3,saved:0};
+const DEF={day:'fri',view:'grid',dev:'auto',groupby:'stage',q:'',stages:[],genres:[],tiers:[],quick:[],disp:['desc'],favs:[],routes:[],cur:null,cmp:[],pview:'detail',layout:'rows',zoom:1,tap:'route',rlpos:'top',show:[],defR:null,defaultsV:0,walk:{},crowd:1.3,ffavs:[],saved:0};
 const ROUTE_COLORS=['#ff4fa3','#3ee08f','#38b6ff','#ffb020','#b77bff','#ff6b6b','#41e4ff','#d7ff4a'];
 let S=Object.assign({},DEF);
 function loadState(){
@@ -732,6 +734,8 @@ function seedDefaultRoutes(){
 }
 const routesWith=id=>S.routes.filter(r=>r.sets.includes(id));
 const inRoute=(r,id)=>r.sets.includes(id);
+/* Friends' favorites loaded from the shared sheet: kept apart from routes. */
+const friendFavs=id=>(S.ffavs||[]).filter(f=>f.sets.includes(id));
 function newRoute(name){ const used=S.routes.map(r=>r.color); const color=ROUTE_COLORS.find(c=>!used.includes(c))||ROUTE_COLORS[S.routes.length%ROUTE_COLORS.length];
   const r={id:'r'+Date.now().toString(36)+Math.floor(Math.random()*999),name:name||('Route '+(S.routes.length+1)),color,sets:[]}; S.routes.push(r); if(!S.cmp.includes(r.id)) S.cmp.push(r.id); return r; }
 const routeDots = id => routesWith(id).map(r=>`<i class="rdot" style="background:${r.color}" title="${esc(r.name)}"></i>`).join('');
@@ -760,6 +764,7 @@ function matches(x){
   if(S.tiers.length && !S.tiers.includes(String(x.t))) return false;
   if(S.quick.includes('thai') && !x.thai) return false;
   if(S.quick.includes('fav') && !S.favs.includes(x.id)) return false;
+  if(S.quick.includes('ffav') && !friendFavs(x.id).length) return false;
   if(S.quick.includes('route') && !routesWith(x.id).length) return false;
   if(S.quick.includes('special') && !x.sp.some(p=>p!=='closer'&&p!=='roam')) return false;
   if(S.quick.includes('known') && !x.d) return false;
@@ -784,9 +789,9 @@ function bkkNow(){ const d=new Date(Date.now()+7*3600e3); let day=d.toISOString(
 /* ---------------- set block body with action icons ---------------- */
 const PATH_SVG='<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="19" r="2.2" fill="currentColor"/><circle cx="19" cy="5" r="2.2" fill="currentColor"/><path d="M6.5 17.5C10 14 6 10.5 10 9s6 0 7.5-2.5"/></svg>';
 function actsHTML(x){
-  const fav=S.favs.includes(x.id), R=defRoute(), on=R&&R.sets.includes(x.id);
+  const fav=S.favs.includes(x.id), R=defRoute(), on=R&&R.sets.includes(x.id), ff=friendFavs(x.id);
   return `<div class="acts">
-    <button class="sa${fav?' on':''}" data-fav="${x.id}" title="Favorite" aria-label="Favorite" style="${fav?'color:var(--fav)':''}">${fav?'♥':'♡'}</button>
+    <button class="sa${fav?' on':''}" data-fav="${x.id}" title="Favorite${ff.length?' · also '+esc(ff.map(f=>f.name).join(', ')):''}" aria-label="Favorite" style="${fav?'color:var(--fav)':''}">${fav?'♥':'♡'}${ff.length?`<i class="ffc">${ff.length}</i>`:''}</button>
     <button class="sa${on?' on':''}" data-path="${x.id}" title="${on?'Remove from':'Add to'} ${R?esc(R.name):'route'}" aria-label="Toggle in default route" style="--rc:${R?R.color:'#fff'}">${PATH_SVG}</button>
     <button class="sa" data-plus="${x.id}" title="Choose routes" aria-label="Choose routes">＋</button>
   </div>`;
@@ -1165,19 +1170,26 @@ function gvizList(){ const c=syncCfg(); return new Promise((res,rej)=>{
   document.head.appendChild(s); }); }
 const syncFetchList=()=>SYNC_OK(syncCfg().url)?jsonp({a:'list'}):gvizList();
 const syncKey=r=>syncCfg().did+'/'+r.id;
+/* Favorites travel through the same sheet as one row per person, marked "fav" in the Line column,
+   so the existing Apps Script needs no change. Key = <device id>/favs. */
+const FAV_KEY='favs', FAV_COLOR='#ff4fa3';
+const isFavRow=r=>r.dash==='fav'||/\/favs$/.test(r.key);
+const favCode=()=>['EDC26','Favorites',FAV_COLOR,S.favs.join(','),'fav'].join('|');
+const rowSets=r=>(r.code.split('|')[3]||'').split(',').filter(id=>SETS.some(x=>x.id===id));
 let SYNC_ROWS=null, SYNC_MSG='';
 function agoS(iso){ const m=Math.round((Date.now()-new Date(iso))/60000); if(!(m>=0)) return ''; return m<1?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' d ago'; }
 function showSync(){
   const c=syncCfg(); guessDevice(); const mine=S.routes.filter(r=>!r.src);
-  let h=`<h3>👥 Shared routes</h3>
-  <p style="font-size:12.5px;color:var(--dim);margin:2px 0 8px">Your squad's routes live in one shared Google Sheet. Publish yours, then browse and load everyone else's. Loaded routes keep working offline.</p>
+  let h=`<h3>👥 Shared routes &amp; favorites</h3>
+  <p style="font-size:12.5px;color:var(--dim);margin:2px 0 8px">Your squad's routes and favorites live in one shared Google Sheet. Publish yours, then browse and load everyone else's. Loaded routes and favorites keep working offline. Friends' favorites stay separate from your own ♥ and your routes.</p>
   <div class="fgroup"><h4>Your name or device</h4><input class="txt" id="sy-dev" value="${esc(c.device)}" maxlength="30" placeholder="e.g. Korvyn's Fold"></div>
   <div class="fgroup"><h4>Squad <span style="text-transform:none;font-weight:500">(optional)</span></h4><input class="txt" id="sy-squad" value="${esc(c.squad)}" maxlength="30" placeholder="e.g. Bass crew" list="sy-squads"><datalist id="sy-squads">${[...new Set((SYNC_ROWS||[]).map(r=>r.squad).filter(Boolean))].map(q=>`<option value="${esc(q)}">`).join('')}</datalist></div>
-  <div class="fgroup"><h4>Publish my routes</h4>${mine.map(r=>`<label class="sycheck"><input type="checkbox" class="sy-pub" value="${r.id}" ${c.shared.includes(r.id)?'checked':''}> <span style="color:${r.color}">●</span> ${esc(r.name)} <small>${r.sets.length} sets</small></label>`).join('')||'<p class="tmut">No routes of your own yet.</p>'}
+  <div class="fgroup"><h4>Publish my routes</h4>${mine.map(r=>`<label class="sycheck"><input type="checkbox" class="sy-pub" value="${r.id}" ${c.shared.includes(r.id)?'checked':''}> <span style="color:${r.color}">●</span> ${esc(r.name)} <small>${r.sets.length} sets</small></label>`).join('')||'<p class="tmut">No routes of your own yet.</p>'}</div>
+  <div class="fgroup"><h4>Publish my favorites</h4><label class="sycheck"><input type="checkbox" id="sy-pubfav" ${c.favShared?'checked':''}> <span style="color:var(--fav)">♥</span> My favorites <small>${S.favs.length} sets</small></label>
     <div class="row"><button class="btn small prim" data-act="sypub" data-keep="1">⬆ Publish</button><button class="btn small" data-act="sylist" data-keep="1">⬇ Browse shared</button></div></div>`;
   if(SYNC_MSG) h+=`<p class="sy-msg">${SYNC_MSG}</p>`;
   if(SYNC_ROWS){
-    const others=SYNC_ROWS.filter(r=>!r.key.startsWith(c.did+'/'));
+    const othersAll=SYNC_ROWS.filter(r=>!r.key.startsWith(c.did+'/')), others=othersAll.filter(r=>!isFavRow(r)), ofavs=othersAll.filter(isFavRow);
     const groups=new Map(); for(const r of others){ const g=r.squad||'No squad'; if(!groups.has(g)) groups.set(g,[]); groups.get(g).push(r); }
     const order=[...groups.keys()].sort((a,b)=>(b===c.squad)-(a===c.squad)||(a==='No squad')-(b==='No squad')||a.localeCompare(b));
     h+=`<div class="fgroup"><h4>Shared by others (${others.length})</h4>`;
@@ -1186,8 +1198,14 @@ function showSync(){
       for(const r of groups.get(g).sort((a,b)=>a.device.localeCompare(b.device)||a.route.localeCompare(b.route))){
         const have=S.routes.find(x=>x.src===r.key); const n=(r.code.split('|')[3]||'').split(',').filter(Boolean).length;
         h+=`<label class="sycheck"><input type="checkbox" class="sy-get" value="${esc(r.key)}" ${have?'checked':''}> <span style="color:${esc(r.color)}">●</span> <b>${esc(r.device)}</b> · ${esc(r.route)} <small>${n} sets · ${agoS(r.updated)}${have?' · loaded':''}</small></label>`; } }
-    if(others.length) h+=`<div class="row"><button class="btn small prim" data-act="syget" data-keep="1">Load selected</button><button class="btn small" data-act="syall" data-keep="1">Import all</button></div>`;
     h+='</div>';
+    h+=`<div class="fgroup"><h4>Favorites shared by others (${ofavs.length})</h4>`;
+    if(!ofavs.length) h+='<p class="tmut">Nobody else has shared favorites yet.</p>';
+    for(const r of ofavs.sort((a,b)=>(b.squad===c.squad)-(a.squad===c.squad)||a.device.localeCompare(b.device))){
+      const have=(S.ffavs||[]).some(f=>f.key===r.key);
+      h+=`<label class="sycheck"><input type="checkbox" class="sy-get" value="${esc(r.key)}" ${have?'checked':''}> <span style="color:var(--fav)">♥</span> <b>${esc(r.device)}</b>${r.squad?' · '+esc(r.squad):''} <small>${rowSets(r).length} sets · ${agoS(r.updated)}${have?' · loaded':''}</small></label>`; }
+    h+='</div>';
+    if(othersAll.length) h+=`<div class="row"><button class="btn small prim" data-act="syget" data-keep="1">Load selected</button><button class="btn small" data-act="syall" data-keep="1">Import all</button></div>`;
   }
   h+=`<details class="sy-adv"${SYNC_OK(c.url)?'':' open'}><summary>Sheet link</summary><input class="txt" id="sy-url" value="${esc(c.url)}" placeholder="https://script.google.com/macros/s/…/exec"><p class="tmut" style="font-size:11px">Apps Script web-app link of the shared sheet (needed to publish). Browsing uses the sheet itself${c.sheet?' (connected)':''}. "💾 Save" copies it into files you pass on, so friends are set up automatically.</p></details>`;
   openSheet(h);
@@ -1197,21 +1215,27 @@ function syncReadForm(){ const c=syncCfg(); const v=id=>{ const e=document.getEl
   if(u!==null&&u!==c.url){ const m=u.match(/docs\.google\.com\/spreadsheets\/d\/([\w-]+)/); if(m){ c.sheet=m[1]; SYNC_MSG='Sheet saved: browsing works. Publishing also needs the Apps Script link (ends in /exec).'; } else c.url=u; }
   save(); return c; }
 async function syncPublish(){ const c=syncReadForm(); const want=[...document.querySelectorAll('.sy-pub:checked')].map(i=>i.value);
+  const fe=document.getElementById('sy-pubfav'), wantFav=fe?fe.checked:!!c.favShared;
   if(!SYNC_OK(c.url)){ SYNC_MSG='⚠ Publishing needs the sheet\'s one-time Apps Script link (ends in /exec), under "Sheet link" below. Browsing and loading work already.'; return showSync(); }
-  if(!want.length&&!c.shared.length){ SYNC_MSG='Tick at least one of your routes to publish.'; return showSync(); }
+  if(!want.length&&!c.shared.length&&!wantFav&&!c.favShared){ SYNC_MSG='Tick at least one of your routes or your favorites to publish.'; return showSync(); }
   SYNC_MSG='⏳ Publishing…'; showSync();
   try{ for(const id of want){ const r=S.routes.find(x=>x.id===id); if(!r) continue;
       await jsonp({a:'put',key:syncKey(r),device:c.device,squad:c.squad,route:r.name,color:r.color,dash:r.dash||'solid',code:routeCode(r)}); }
     for(const id of c.shared.filter(id=>!want.includes(id))) await jsonp({a:'del',key:c.did+'/'+id});
-    c.shared=want; save(); SYNC_MSG=`✅ Published ${want.length} route${want.length===1?'':'s'} as ${esc(c.device)}${c.squad?' in '+esc(c.squad):''}.`;
+    if(wantFav) await jsonp({a:'put',key:c.did+'/'+FAV_KEY,device:c.device,squad:c.squad,route:'Favorites',color:FAV_COLOR,dash:'fav',code:favCode()});
+    else if(c.favShared) await jsonp({a:'del',key:c.did+'/'+FAV_KEY});
+    c.shared=want; c.favShared=wantFav; save(); SYNC_MSG=`✅ Published ${want.length} route${want.length===1?'':'s'}${wantFav?' and '+S.favs.length+' favorites':''} as ${esc(c.device)}${c.squad?' in '+esc(c.squad):''}.`;
     try{ SYNC_ROWS=(await syncFetchList()).rows; }catch(e){}
   }catch(err){ SYNC_MSG='⚠ '+esc(err.message); }
   showSync(); }
 async function syncList(){ syncReadForm(); SYNC_MSG='⏳ Loading shared routes…'; showSync();
   try{ SYNC_ROWS=(await syncFetchList()).rows; SYNC_MSG=''; }catch(err){ SYNC_MSG='⚠ '+esc(err.message); }
   showSync(); }
-function syncLoad(keys){ let n=0; const rows=(SYNC_ROWS||[]).filter(r=>keys.includes(r.key));
-  for(const row of rows){ let r; try{ r=importCode(row.code); }catch(e){ continue; }
+function syncLoad(keys){ let n=0, nf=0; const rows=(SYNC_ROWS||[]).filter(r=>keys.includes(r.key));
+  S.ffavs=S.ffavs||[];
+  for(const row of rows){ let r;
+    if(isFavRow(row)){ const f={key:row.key,name:row.device||'Friend',squad:row.squad,sets:rowSets(row),updated:row.updated};
+      const i=S.ffavs.findIndex(z=>z.key===row.key); if(i>=0) S.ffavs[i]=f; else S.ffavs.push(f); nf++; continue; } try{ r=importCode(row.code); }catch(e){ continue; }
     const old=S.routes.find(x=>x.src===row.key);
     if(old){ old.sets=r.sets; old.color=r.color; old.dash=r.dash; old.name=row.device+' · '+row.route; S.routes=S.routes.filter(x=>x!==r); }
     else { r.src=row.key; r.name=row.device+' · '+row.route; if(!S.cmp.includes(r.id)) S.cmp.push(r.id); }
@@ -1219,8 +1243,9 @@ function syncLoad(keys){ let n=0; const rows=(SYNC_ROWS||[]).filter(r=>keys.incl
   // unticked routes that were loaded before are removed again
   const shownKeys=new Set((SYNC_ROWS||[]).map(r=>r.key));
   const drop=S.routes.filter(x=>x.src&&shownKeys.has(x.src)&&!keys.includes(x.src));
+  const fdrop=S.ffavs.filter(f=>shownKeys.has(f.key)&&!keys.includes(f.key)); S.ffavs=S.ffavs.filter(f=>!fdrop.includes(f));
   if(drop.length){ S.routes=S.routes.filter(x=>!drop.includes(x)); S.cmp=S.cmp.filter(id=>S.routes.some(r=>r.id===id)); if(!S.routes.find(r=>r.id===S.cur)) S.cur=S.routes[0].id; }
-  save(); render(); SYNC_MSG=`✅ ${n} shared route${n===1?'':'s'} loaded${drop.length?', '+drop.length+' removed':''}. Compare them under Routes › Compare.`; showSync(); }
+  save(); render(); SYNC_MSG=`✅ ${n} shared route${n===1?'':'s'}${nf?' and '+nf+' favorites list'+(nf===1?'':'s'):''} loaded${drop.length+fdrop.length?', '+(drop.length+fdrop.length)+' removed':''}.${n?' Compare routes under Routes › Compare.':''}${nf?' Friends’ ♥ show as a number on the heart, and as a filter in Settings › Quick.':''}`; showSync(); }
 
 /* Copy that works from file:// and content:// pages (no secure context needed). */
 function copyText(txt){
@@ -1429,6 +1454,7 @@ function showSet(id){
   const before=SETS.filter(z=>z.day===x.day&&z.stage===x.stage&&z.e<=x.s).pop(), after=SETS.filter(z=>z.day===x.day&&z.stage===x.stage&&z.s>=x.e)[0];
   h+=`<p style="font-size:12px;color:var(--dim)">${before?'Before: '+esc(before.name)+' · ':''}${after?'After: '+esc(after.name):'Stage closer'}</p>`;
   h+=`<div class="row"><button class="btn" style="${fav?'background:var(--fav);border-color:var(--fav)':''}" data-fav="${x.id}" data-keep="1">${fav?'♥ Favorited':'♡ Favorite'}</button></div>`;
+  { const ff=friendFavs(x.id); if(ff.length) h+=`<p class="ffby">♥ Also a favorite of ${ff.map(f=>'<b>'+esc(f.name)+'</b>').join(', ')}</p>`; }
   h+=`<h4 style="margin:12px 0 2px;font-size:12px;color:var(--dim);text-transform:uppercase;letter-spacing:.8px">Add to routes</h4>`;
   h+=S.routes.map(r=>{ const on=r.sets.includes(x.id); return `<button class="rtoggle${on?' on':''}" style="--rc:${r.color}" data-toggle="${x.id}" data-r="${r.id}" data-keep="1"><span style="color:${r.color}">●</span> ${esc(r.name)} <span style="color:var(--dim);font-weight:500;font-size:11px">${r.sets.length} sets</span><span class="ck">${on?'✓':'＋'}</span></button>`; }).join('');
   h+=`<button class="btn small" data-act="newroute" data-forset="${x.id}" style="margin-top:4px">＋ New route with this set</button>`;
@@ -1472,7 +1498,7 @@ function renderControls(){
   chips(document.getElementById('fstage'),STAGES.map(s=>[s.id,s.name]),'stages',v=>stageById(v).hex);
   chips(document.getElementById('fgenre'),Object.entries(GENRES).map(([k,g])=>[k,g.n]),'genres',v=>GENRES[v].c);
   chips(document.getElementById('ftier'),Object.entries(TIERS).map(([k,n])=>[k,'★'.repeat(5-k)+' '+n]),'tiers',()=>'#ffcf4a');
-  chips(document.getElementById('fquick'),[['thai','🇹🇭 Thai artists'],['fav','♥ Favorites'],['route','🧭 In any route'],['special','🎆 Specials only'],['known','📝 With bio']],'quick',v=>v==='thai'?'#ffcf4a':v==='fav'?'#ff4fa3':'#cfc8ff');
+  chips(document.getElementById('fquick'),[['thai','🇹🇭 Thai artists'],['fav','♥ Favorites'],['ffav','👥 Friends’ ♥'],['route','🧭 In any route'],['special','🎆 Specials only'],['known','📝 With bio']],'quick',v=>v==='thai'?'#ffcf4a':v==='fav'||v==='ffav'?'#ff4fa3':'#cfc8ff');
   chips(document.getElementById('fdisp'),[['desc','Show bios in list'],['big','Larger text']],'disp');
   document.getElementById('dev').value=S.dev;
   document.getElementById('rlpos').innerHTML=[['top','Top'],['bottom','Bottom']].map(([v,l])=>`<button data-rlpos="${v}" class="${(S.rlpos||'top')===v?'on':''}">${l}</button>`).join('');
