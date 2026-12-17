@@ -22,7 +22,7 @@ Your favourites and routes are stored on the phone. Everything works offline exc
 
 The installed app has its own storage, separate from the HTML file you may have used before. To bring your routes across:
 
-1. In the old file, tap **💾 Save**. That writes a copy with your routes to Downloads.
+1. In the old file, tap **💾 Save** (called **⬇️ Download** in lines). That writes a copy with your routes to Downloads.
 2. In lines, open **⚙ Settings → Friends → 📂 Import saved file** and pick that download.
 
 Routes are merged: new routes are added, routes that already exist get the missing sets added. Single routes can also move with **📤 Share** codes.
