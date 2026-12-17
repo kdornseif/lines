@@ -688,7 +688,7 @@ const SUNSET=18*60+20; // ~6:20 PM Phuket, mid-December
 const APP_VERSION='__APP_VERSION__'; // stamped by the publish workflow
 const APP_VER_LABEL=APP_VERSION.startsWith('__')?'dev':APP_VERSION;
 const LS='edcth26-v1';
-const DEF={day:'fri',view:'grid',dev:'auto',groupby:'stage',q:'',stages:[],genres:[],tiers:[],quick:[],disp:['desc'],favs:[],routes:[],cur:null,cmp:[],pview:'detail',layout:'rows',zoom:1,tap:'route',rlpos:'top',show:[],defR:null,defaultsV:0,walk:{},crowd:1.3,ffavs:[],saved:0};
+const DEF={day:'fri',view:'grid',dev:'auto',groupby:'stage',q:'',stages:[],genres:[],tiers:[],quick:[],disp:['desc'],favs:[],routes:[],cur:null,cmp:[],pview:'detail',layout:'rows',zoom:1,tap:'route',rlpos:'top',show:[],defR:null,defaultsV:0,walk:{},crowd:1.3,ffavs:[],hideLines:false,saved:0};
 const ROUTE_COLORS=['#ff4fa3','#3ee08f','#38b6ff','#ffb020','#b77bff','#ff6b6b','#41e4ff','#d7ff4a'];
 let S=Object.assign({},DEF);
 function loadState(){
@@ -709,7 +709,7 @@ function loadState(){
 }
 const curRoute=()=>S.routes.find(r=>r.id===S.cur)||S.routes[0];
 const defRoute=()=>S.routes.find(r=>r.id===S.defR)||S.routes[0];
-const shownRoutes=()=>S.show&&S.show.length?S.routes.filter(r=>S.show.includes(r.id)):S.routes;
+const shownRoutes=()=>S.hideLines?[]:S.show&&S.show.length?S.routes.filter(r=>S.show.includes(r.id)):S.routes;
 /* Curated starter routes: hop smaller stages early (short walks), settle on the big
    stages for the late headliners, and grab the specials (sunset set, hardstyle set,
    hybrid set, fireworks closers). Parallel picks = a fork: choose on the night. */
@@ -866,7 +866,7 @@ function drawRouteLines(){
   const rows=S.layout==='rows';
   document.querySelectorAll('.rgrid,.grid').forEach(G=>{
     G.querySelectorAll('svg.rlines').forEach(n=>n.remove());
-    const gb=G.getBoundingClientRect(); const rs=shownRoutes(); if(!rs.length) return;
+    const gb=G.getBoundingClientRect(); const rs=shownRoutes(); if(!rs.length){ G.querySelectorAll('.set').forEach(el=>el.style.removeProperty('--lane')); return; }
     const rect=id=>{const el=G.querySelector(`.set[data-id="${id}"]`); if(!el) return null; const b=el.getBoundingClientRect(); return {x:b.left-gb.left,y:b.top-gb.top,w:b.width,h:b.height};};
     const dayIds=[...new Set([...G.querySelectorAll('.set')].map(el=>el.dataset.id.split('-')[0]))]; if(!dayIds.length) return;
     let paths='', under='';
@@ -1505,7 +1505,7 @@ function renderControls(){
   document.body.classList.toggle('rl-bottom',S.rlpos==='bottom');
   document.getElementById('tapact').innerHTML=[['route','Add to route'],['fav','Favorite'],['details','Details'],['none','Nothing']].map(([v,l])=>`<button data-tap="${v}" class="${S.tap===v?'on':''}">${l}</button>`).join('');
   document.getElementById('defr').innerHTML=S.routes.map(r=>`<button class="chip${r.id===defRoute().id?' on':''}" data-defr="${r.id}" style="--c:${r.color}">${esc(r.name)}</button>`).join('');
-  document.getElementById('showr').innerHTML=`<button class="chip${!S.show.length?' on':''}" data-showall="1">All</button>`+S.routes.map(r=>`<button class="chip${S.show.includes(r.id)?' on':''}" data-showr="${r.id}" style="--c:${r.color}">${esc(r.name)}</button>`).join('');
+  document.getElementById('showr').innerHTML=`<button class="chip${!S.hideLines&&!S.show.length?' on':''}" data-showall="1">All</button><button class="chip${S.hideLines?' on':''}" data-shownone="1">None</button>`+S.routes.map(r=>`<button class="chip${!S.hideLines&&S.show.includes(r.id)?' on':''}" data-showr="${r.id}" style="--c:${r.color}">${esc(r.name)}</button>`).join('');
   document.getElementById('layout').innerHTML=[['rows','Stage rows ↔'],['cols','Stage columns ↕']].map(([v,l])=>`<button data-layout="${v}" class="${S.layout===v?'on':''}">${l}</button>`).join('');
   document.getElementById('zoom').innerHTML=[[0.75,'S'],[1,'M'],[1.35,'L'],[1.75,'XL']].map(([v,l])=>`<button data-zoom="${v}" class="${(S.zoom||1)==v?'on':''}">${l}</button>`).join('');
   document.getElementById('days').innerHTML=[...DAYS.map(d=>[d.id,d.label]),['all','All']].map(([v,l])=>`<button data-day="${v}" class="${S.day===v?'on':''}">${l}</button>`).join('');
@@ -1546,7 +1546,7 @@ function toggleInRoute(rid,id){ const r=S.routes.find(z=>z.id===rid); if(!r) ret
 function sheetPrompt(title,label,val,act,extra){ openSheet(`<h3>${title}</h3><p style="font-size:12.5px">${label}</p>${act==='doimport'?`<textarea class="code" id="pin" placeholder="EDC26|Name|#color|fri-kf-4,...">${esc(val)}</textarea>`:`<input class="txt" id="pin" value="${esc(val)}" maxlength="40">`}${extra||''}<div class="row"><button class="btn small prim" data-act="${act}">OK</button><button class="btn small" data-act="close">Cancel</button></div>`); setTimeout(()=>{const i=document.getElementById('pin'); i&&i.focus();},250); }
 document.addEventListener('click',e=>{
   if(!e.target.closest('#spanel,#setbtn')) toggleSettings(false);
-  const t=e.target.closest('[data-smode],[data-rlpos],[data-rcolor],[data-rdash],[data-sinfo],[data-path],[data-plus],[data-tap],[data-defr],[data-showr],[data-showall],[data-info],[data-layout],[data-zoom],[data-fav],[data-toggle],[data-route],[data-cmp],[data-pview],[data-act],[data-id],[data-day],[data-gb],[data-chip],#views button');
+  const t=e.target.closest('[data-smode],[data-rlpos],[data-rcolor],[data-rdash],[data-sinfo],[data-path],[data-plus],[data-tap],[data-defr],[data-showr],[data-showall],[data-shownone],[data-info],[data-layout],[data-zoom],[data-fav],[data-toggle],[data-route],[data-cmp],[data-pview],[data-act],[data-id],[data-day],[data-gb],[data-chip],#views button');
   if(!t) return;
   if(t.dataset.info){ openSheet(INFO[t.dataset.info][1]); return; }
   if(t.dataset.smode){ SHARE_MODE=t.dataset.smode; showShare(); return; }
@@ -1558,8 +1558,9 @@ document.addEventListener('click',e=>{
   if(t.dataset.tap){ S.tap=t.dataset.tap; save(); renderControls(); return; }
   if(t.dataset.rlpos){ S.rlpos=t.dataset.rlpos; save(); renderControls(); rerenderKeepScroll(); return; }
   if(t.dataset.defr){ S.defR=t.dataset.defr; save(); rerenderKeepScroll(); return; }
-  if(t.dataset.showall){ S.show=[]; save(); rerenderKeepScroll(); return; }
-  if(t.dataset.showr){ const i=S.show.indexOf(t.dataset.showr); if(i>=0) S.show.splice(i,1); else S.show.push(t.dataset.showr); if(S.show.length===S.routes.length) S.show=[]; save(); rerenderKeepScroll(); return; }
+  if(t.dataset.showall){ S.show=[]; S.hideLines=false; save(); rerenderKeepScroll(); return; }
+  if(t.dataset.shownone){ S.hideLines=true; save(); rerenderKeepScroll(); return; }
+  if(t.dataset.showr){ if(S.hideLines){ S.hideLines=false; S.show=[]; } const i=S.show.indexOf(t.dataset.showr); if(i>=0) S.show.splice(i,1); else S.show.push(t.dataset.showr); if(S.show.length===S.routes.length) S.show=[]; save(); rerenderKeepScroll(); return; }
   if(t.dataset.layout){ S.layout=t.dataset.layout; save(); render(); return; }
   if(t.dataset.zoom){ S.zoom=parseFloat(t.dataset.zoom); save(); rerenderKeepScroll(); return; }
   if(t.dataset.fav){ e.stopPropagation(); const id=t.dataset.fav, i=S.favs.indexOf(id);
